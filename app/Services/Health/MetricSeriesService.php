@@ -140,11 +140,12 @@ class MetricSeriesService
     private function sleepSeries(User $user, Carbon $since): array
     {
         return $user->sleepSessions()
-            ->where('bedtime', '>=', $since)
-            ->orderBy('bedtime')
+            ->where('wake_time', '>=', $since)
+            ->whereColumn('wake_time', '>', 'bedtime')
+            ->orderBy('wake_time')
             ->get()
             ->map(fn ($s) => [
-                'date' => $s->bedtime->toDateString(),
+                'date' => $s->wake_time->toDateString(),
                 'value' => round($s->totalDurationMinutes() / 60, 2),
             ])
             ->values()
@@ -156,9 +157,10 @@ class MetricSeriesService
     {
         $rows = $user->workouts()
             ->where('start_date', '>=', $since)
-            ->whereNotNull('training_load')
+            ->where('source', 'garmin')
             ->selectRaw('DATE(start_date) as workout_date, SUM(training_load) as total_load')
             ->groupBy('workout_date')
+            ->havingRaw('COUNT(training_load) = COUNT(*) AND MIN(training_load) >= 0')
             ->orderBy('workout_date')
             ->get();
 
