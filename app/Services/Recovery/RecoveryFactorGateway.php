@@ -50,7 +50,8 @@ class RecoveryFactorGateway
         $baseline = $this->baseline->compute($user, $baselineMetric ?? $metricKey, $date);
 
         $points = $this->series->seriesFor($user, $metricKey, 1, $date);
-        $point = collect($points)->firstWhere('date', $date->toDateString());
+        $matches = collect($points)->where('date', $date->toDateString())->values();
+        $point = $matches->count() === 1 ? $matches->first() : null;
 
         return [
             'value' => $point['value'] ?? null,
