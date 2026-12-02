@@ -24,7 +24,7 @@ class PersonalBaselineService
     public function __construct(private MetricSeriesService $series) {}
 
     /**
-     * @return array{mean: float, stddev: float, sample_count: int, latest: float, percent_diff: float}|null
+     * @return array{mean: float, stddev: float, sample_count: int, latest: float|null, percent_diff: float|null}|null
      */
     public function compute(User $user, string $metric, ?Carbon $evaluationDate = null): ?array
     {
@@ -44,7 +44,10 @@ class PersonalBaselineService
         $mean = array_sum($values) / $count;
         $variance = array_sum(array_map(fn ($v) => ($v - $mean) ** 2, $values)) / $count;
         $stddev = sqrt($variance);
-        $latest = (float) end($values);
+        $current = $this->series->seriesFor($user, $metric, 1, $date);
+        $latest = count($current) === 1 && ($current[0]['date'] ?? null) === $date->toDateString()
+            && is_numeric($current[0]['value'] ?? null) && is_finite((float) $current[0]['value'])
+            ? (float) $current[0]['value'] : null;
 
         if ($date->isToday()) {
             PersonalBaseline::updateOrCreate(
@@ -58,7 +61,7 @@ class PersonalBaselineService
             );
         }
 
-        $percentDiff = $mean != 0.0 ? (($latest - $mean) / abs($mean)) * 100 : 0.0;
+        $percentDiff = $latest !== null && $mean != 0.0 ? (($latest - $mean) / abs($mean)) * 100 : null;
 
         return [
             'mean' => $mean,
