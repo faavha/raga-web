@@ -132,13 +132,19 @@ class ImportGarminData extends Command
     {
         $dto = $sleep['dailySleepDTO'] ?? null;
 
-        if (! $dto || empty($dto['sleepStartTimestampGMT'])) {
+        if (! $dto || empty($dto['sleepStartTimestampGMT']) || empty($dto['sleepEndTimestampGMT'])) {
+            return;
+        }
+
+        $bedtime = Carbon::parse($dto['sleepStartTimestampGMT'], 'UTC')->setTimezone(config('app.timezone'));
+        $wake = Carbon::parse($dto['sleepEndTimestampGMT'], 'UTC')->setTimezone(config('app.timezone'));
+        if ($wake->lte($bedtime)) {
             return;
         }
 
         SleepSession::where('user_id', $user->id)
             ->where('source', $this->source)
-            ->whereDate('bedtime', $date)
+            ->where('bedtime', $bedtime)
             ->delete();
 
         $overallScore = $dto['sleepScores']['overall']['value']
@@ -147,8 +153,8 @@ class ImportGarminData extends Command
 
         SleepSession::create([
             'user_id' => $user->id,
-            'bedtime' => Carbon::parse($dto['sleepStartTimestampGMT'], 'UTC')->setTimezone(config('app.timezone')),
-            'wake_time' => Carbon::parse($dto['sleepEndTimestampGMT'], 'UTC')->setTimezone(config('app.timezone')),
+            'bedtime' => $bedtime,
+            'wake_time' => $wake,
             'rem_minutes' => ($dto['remSleepSeconds'] ?? 0) / 60,
             'deep_minutes' => ($dto['deepSleepSeconds'] ?? 0) / 60,
             'core_minutes' => ($dto['lightSleepSeconds'] ?? 0) / 60,
@@ -165,7 +171,7 @@ class ImportGarminData extends Command
         }
 
         $summary = $hrv['hrvSummary'] ?? null;
-        if ($summary && isset($summary['lastNightAvg'])) {
+        if ($summary && is_numeric($summary['lastNightAvg'] ?? null) && is_finite((float) $summary['lastNightAvg']) && $summary['lastNightAvg'] > 0) {
             $this->putVital($user, 'hrv_overnight_avg', (float) $summary['lastNightAvg'], 'ms', $date);
         }
 
@@ -228,7 +234,7 @@ class ImportGarminData extends Command
             }
             $rows[] = [
                 'user_id' => $user->id,
-                'timestamp' => Carbon::createFromTimestampMs($pair[0]),
+                'timestamp' => Carbon::createFromTimestampMs($pair[0], 'UTC')->setTimezone(config('app.timezone')),
                 'bpm' => $pair[1],
                 'is_resting' => false,
                 'source' => $this->source,
@@ -491,7 +497,7 @@ class ImportGarminData extends Command
 
             $rows[] = [
                 'workout_id' => $workout->id,
-                'timestamp' => Carbon::createFromTimestampMs($values[$tsIdx]),
+                'timestamp' => Carbon::createFromTimestampMs($values[$tsIdx], 'UTC')->setTimezone(config('app.timezone')),
                 'heart_rate' => $hrIdx !== null ? ($values[$hrIdx] ?? null) : null,
                 'pace_seconds_per_km' => ($speed && $speed > 0) ? 1000 / $speed : null,
                 'altitude_meters' => $elevationIdx !== null ? ($values[$elevationIdx] ?? null) : null,
