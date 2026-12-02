@@ -24,6 +24,38 @@ class GarminMultiUserTokenTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_shared_legacy_tokens_are_not_copied(): void
+    {
+        $user = User::factory()->create();
+        $oldHome = getenv('HOME');
+        $home = sys_get_temp_dir().'/raga-token-test-'.bin2hex(random_bytes(8));
+        File::makeDirectory($home.'/.garmin_tokens', 0700, true);
+        File::put($home.'/.garmin_tokens/token.json', 'legacy-test-token');
+
+        try {
+            putenv('HOME='.$home);
+            $path = GarminSyncService::tokenStorePathForUser($user);
+            $this->assertSame(storage_path('app/garmin_tokens/'.$user->id), $path);
+            $this->assertFalse(File::exists($path.'/token.json'));
+        } finally {
+            putenv($oldHome === false ? 'HOME' : 'HOME='.$oldHome);
+            File::deleteDirectory($home);
+        }
+    }
+
+    public function test_invalid_import_does_not_mark_sync_successful(): void
+    {
+        $user = User::factory()->create();
+        $connection = GarminConnection::create(['user_id' => $user->id, 'connected_at' => now()]);
+        Process::fake(['*garmin_sync.py*' => Process::result(output: 'invalid JSON')]);
+
+        $result = app(GarminSyncService::class)->syncForUser($user);
+
+        $this->assertSame('error', $result['status']);
+        $this->assertSame('error', $connection->fresh()->last_sync_status);
+        $this->assertNull($connection->fresh()->last_synced_at);
+    }
+
     public function test_connect_passes_user_scoped_token_store_to_login_script(): void
     {
         $user = User::factory()->create();
