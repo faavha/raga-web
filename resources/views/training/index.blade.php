@@ -169,6 +169,42 @@
                     <p class="mt-3 text-xs text-telemetry-slate">Referensi durasi historis, bukan prediksi finish. Jarak ±15%, elevasi naik dan turun ±20% atau 30 m. Medan, cuaca, intensitas dan waktu berhenti dapat berbeda.</p>
                 </x-card>
             @endif
+            @if ($race && $race->course)
+                @php
+                    $strategy = app(\App\Services\Trail\RaceStrategyService::class)->summarize($race);
+                    $guidance = [
+                        'steep_uphill'=>['Tanjakan curam','Pertimbangkan power hiking sejak awal.'],
+                        'uphill'=>['Tanjakan','Jaga usaha tetap terkendali; berjalan bila perlu.'],
+                        'rolling'=>['Relatif landai','Lari nyaman jika permukaan dan kondisi memungkinkan.'],
+                        'downhill'=>['Turunan','Jaga langkah dan kontrol kecepatan.'],
+                        'steep_downhill'=>['Turunan curam','Utamakan pijakan dan keselamatan, berjalan bila perlu.'],
+                    ];
+                @endphp
+                <x-card>
+                    <p class="telemetry-label">Strategi race</p>
+                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Atur usaha sepanjang rute</h2>
+                    @foreach (['target_pace_seconds_per_km'=>'Pace rata-rata target','cutoff_pace_seconds_per_km'=>'Pace rata-rata batas COT'] as $key=>$label)
+                        @if ($strategy[$key] !== null)
+                            @php $seconds = (int) floor($strategy[$key]); @endphp
+                            <p class="mt-2 text-sm">{{ $label }}: <strong>{{ sprintf('%d:%02d',intdiv($seconds,60),$seconds%60) }}/km</strong></p>
+                        @endif
+                    @endforeach
+                    <p class="mt-2 text-xs text-telemetry-slate">Rata-rata seluruh rute termasuk berhenti, bukan pace wajib setiap segmen.</p>
+                    <details class="mt-4">
+                        <summary class="min-h-11 cursor-pointer font-semibold">Panduan medan per segmen</summary>
+                        <p class="mb-2 text-xs text-telemetry-slate">Cakupan interval {{ number_format($strategy['classified_distance_m']/1000,2) }} km. Kemiringan rata-rata tidak menunjukkan teknikalitas jalur.</p>
+                        @forelse ($strategy['segments'] as $segment)
+                            <div class="border-t border-telemetry-line py-3 text-sm">
+                                <p class="font-semibold">{{ number_format($segment['start_m']/1000,2) }}–{{ number_format($segment['end_m']/1000,2) }} km · {{ $guidance[$segment['type']][0] }}</p>
+                                <p class="text-telemetry-slate">{{ $guidance[$segment['type']][1] }}</p>
+                            </div>
+                        @empty
+                            <p class="text-sm">Belum ada interval elevasi yang cukup. Unggah ulang GPX bila diperlukan.</p>
+                        @endforelse
+                    </details>
+                    <p class="mt-3 text-sm text-telemetry-slate">Siapkan nutrisi dan hidrasi yang telah dicoba saat latihan. Sesuaikan dengan durasi, cuaca dan lokasi pos resmi.</p>
+                </x-card>
+            @endif
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
