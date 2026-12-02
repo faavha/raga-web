@@ -241,7 +241,18 @@
                             <button class="min-h-11 w-full rounded-xl bg-telemetry-ink font-semibold text-white">Simpan check-in</button>
                         </form>
                     </details>
-                    <p class="mt-3 text-xs text-telemetry-slate">Panduan fase dan check-in belum menghasilkan jadwal otomatis atau menggunakan skor recovery sebagai keputusan medis.</p>
+                    <p class="mt-3 text-xs text-telemetry-slate">Panduan fase dan check-in bukan keputusan medis.</p>
+                    @php $draft = app(\App\Services\Training\RaceWeekDraftService::class)->draft($race, \Illuminate\Support\Carbon::today(), $advice, $prep); @endphp
+                    <details class="mt-4 border-t border-telemetry-line pt-3">
+                        <summary class="min-h-11 cursor-pointer font-semibold">Rancangan 7 hari ke depan</summary>
+                        @foreach ($draft['days'] as $day)
+                            <div class="border-b border-telemetry-line py-3 text-sm">
+                                <p class="font-semibold">{{ \Illuminate\Support\Carbon::parse($day['date'])->translatedFormat('D, d M') }}</p>
+                                <p class="text-telemetry-slate">{{ $day['session'] }}</p>
+                            </div>
+                        @endforeach
+                        <p class="mt-3 text-xs text-telemetry-slate">Rancangan konservatif, belum disimpan sebagai program. Tinjau ulang setiap hari; durasi, intensitas dan volume belum dipersonalisasi.</p>
+                    </details>
                 </x-card>
             @endif
             <x-card>
