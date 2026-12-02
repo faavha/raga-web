@@ -34,6 +34,9 @@ class RecoveryEngine
 
         $recoveryScore = $this->upsertByDate(RecoveryScore::class, $user, $date, [
             'score' => $recoveryResult['score'],
+            'data_coverage' => $recoveryResult['data_coverage'],
+            'coverage_status' => $recoveryResult['coverage_status'],
+            'interpretable_score' => $recoveryResult['interpretable_score'],
             'sleep_contribution' => $this->contributionFor($recoveryResult, 'sleep'),
             'hrv_contribution' => $this->contributionFor($recoveryResult, 'hrv'),
             'resting_heart_rate_contribution' => $this->contributionFor($recoveryResult, 'resting_hr'),
@@ -44,6 +47,9 @@ class RecoveryEngine
 
         $readinessScore = $this->upsertByDate(ReadinessScore::class, $user, $date, [
             'score' => $readinessResult['score'],
+            'data_coverage' => $readinessResult['data_coverage'],
+            'coverage_status' => $readinessResult['coverage_status'],
+            'interpretable_score' => $readinessResult['interpretable_score'],
             'body_battery_contribution' => $this->contributionFor($readinessResult, 'body_battery'),
             'recent_activity_contribution' => $this->contributionFor($readinessResult, 'recent_activity'),
             'hrv_contribution' => $this->contributionFor($readinessResult, 'hrv'),
