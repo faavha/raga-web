@@ -151,6 +151,24 @@
                     <p class="mt-3 text-xs text-telemetry-slate">Ini perbandingan deskriptif, bukan skor kesiapan atau jaminan finish. Maksimum tiap metrik dapat berasal dari sesi berbeda. Cakupan sinkronisasi belum diketahui. Tidak perlu meniru seluruh jarak atau elevasi race dalam satu latihan.</p>
                 </x-card>
             @endif
+            @if ($race)
+                @php $reference = app(\App\Services\Trail\RaceTimeReferenceService::class)->summarize($race, \Illuminate\Support\Carbon::yesterday()); @endphp
+                <x-card>
+                    <p class="telemetry-label">Referensi waktu race</p>
+                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Berapa lama rute ini?</h2>
+                    @if ($reference['status'] === 'historical_reference')
+                        <p class="mt-2 text-sm text-telemetry-slate">{{ $reference['count'] }} sesi dengan jarak dan elevasi serupa dalam 12 minggu.</p>
+                        <div class="mt-3 grid grid-cols-3 gap-2 text-sm">
+                            @foreach (['fastest_minutes'=>'Tercepat','median_minutes'=>'Median','slowest_minutes'=>'Terlama'] as $key=>$label)
+                                <div class="rounded-xl bg-telemetry-well p-2"><p class="text-xs">{{ $label }}</p><strong>{{ intdiv((int)$reference[$key],60) }}j {{ (int)$reference[$key]%60 }}m</strong></div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-2 text-sm text-telemetry-slate">Belum cukup latihan pembanding ({{ $reference['count'] }}/3 sesi minimum). GPX dengan elevasi lengkap diperlukan.</p>
+                    @endif
+                    <p class="mt-3 text-xs text-telemetry-slate">Referensi durasi historis, bukan prediksi finish. Jarak ±15%, elevasi naik dan turun ±20% atau 30 m. Medan, cuaca, intensitas dan waktu berhenti dapat berbeda.</p>
+                </x-card>
+            @endif
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
