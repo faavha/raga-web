@@ -51,6 +51,45 @@
                                 <div>D+ <strong class="block">{{ $race->course['gain_m'] === null ? '—' : round($race->course['gain_m']).' m' }}</strong></div>
                                 <div>D- <strong class="block">{{ $race->course['loss_m'] === null ? '—' : round($race->course['loss_m']).' m' }}</strong></div>
                             </div>
+                            @php
+                                $points = collect($race->course['profile'] ?? []);
+                                $valid = $points->filter(fn($p) => $p['elevation_m'] !== null);
+                                $min = $valid->min('elevation_m');
+                                $range = max(1, $valid->max('elevation_m') - $min);
+                                $paths = [];
+                                $line = [];
+                                $lastSegment = null;
+                                foreach ($points as $p) {
+                                    if ($p['elevation_m'] === null || ($p['segment'] ?? 0) !== $lastSegment) {
+                                        if ($line) $paths[] = implode(' ', $line);
+                                        $line = [];
+                                    }
+                                    if ($p['elevation_m'] !== null) $line[] = round(10+300*$p['distance_m']/$race->course['distance_m'],2).','.round(100-90*($p['elevation_m']-$min)/$range,2);
+                                    $lastSegment = $p['segment'] ?? 0;
+                                }
+                                if ($line) $paths[] = implode(' ', $line);
+                                $terrain = collect($race->course['terrain'] ?? []);
+                            @endphp
+                            @if ($valid->count() > 1)
+                                <h3 class="mt-4 text-sm font-semibold">Profil elevasi</h3>
+                                <svg viewBox="0 0 320 110" class="mt-2 w-full text-telemetry-ink" role="img" aria-label="Grafik elevasi rute">
+                                    @foreach ($paths as $linePath)
+                                        <polyline points="{{ $linePath }}" fill="none" stroke="currentColor" stroke-width="2"/>
+                                    @endforeach
+                                </svg>
+                                <p class="text-xs text-telemetry-slate">0 km — {{ number_format($race->course['distance_m']/1000,2) }} km · {{ round($min) }}–{{ round($valid->max('elevation_m')) }} mdpl (titik sampel)</p>
+                            @endif
+                            @if ($terrain->isNotEmpty())
+                                <h3 class="mt-4 text-sm font-semibold">Karakteristik medan</h3>
+                                <p class="text-sm">Kemiringan rata-rata interval teramati: {{ $terrain->min('grade_percent') }}% hingga {{ $terrain->max('grade_percent') }}%.</p>
+                                <p class="text-xs text-telemetry-slate">Interval minimal 100 m, bukan kemiringan maksimum sesaat. Permukaan dan teknikalitas tidak diketahui.</p>
+                                <details class="mt-2">
+                                    <summary class="min-h-11 cursor-pointer text-sm font-semibold">Segmen tanjakan dan turunan</summary>
+                                    @foreach ($terrain->sortByDesc(fn($t)=>abs($t['grade_percent']))->take(8) as $t)
+                                        <p class="border-t border-telemetry-line py-2 text-sm">Km {{ number_format($t['start_m']/1000,2) }}–{{ number_format($t['end_m']/1000,2) }} · {{ $t['grade_percent'] }}%</p>
+                                    @endforeach
+                                </details>
+                            @endif
                             <p class="mt-2 text-xs text-telemetry-slate">Elevasi mentah GPX, belum dikoreksi noise. Cakupan elevasi {{ round($race->course['elevation_coverage']*100) }}%.</p>
                         </div>
                     @endif
