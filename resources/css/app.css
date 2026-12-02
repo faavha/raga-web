@@ -18,11 +18,11 @@
  */
 @layer components {
     .telemetry-label {
-        @apply font-display text-[10px] font-bold uppercase tracking-[0.12em] text-telemetry-slate;
+        @apply font-display text-xs font-semibold tracking-normal text-telemetry-slate;
     }
 
     .telemetry-label-lg {
-        @apply font-display text-sm font-semibold uppercase tracking-[0.06em] text-telemetry-slate;
+        @apply font-display text-base font-semibold tracking-tight text-telemetry-slate;
     }
 
     .telemetry-value {
