@@ -4,6 +4,7 @@ namespace App\Services\Health;
 
 use App\Models\PersonalBaseline;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 /**
  * Computes and caches a personal mean/standard-deviation baseline per
@@ -25,9 +26,13 @@ class PersonalBaselineService
     /**
      * @return array{mean: float, stddev: float, sample_count: int, latest: float, percent_diff: float}|null
      */
-    public function compute(User $user, string $metric): ?array
+    public function compute(User $user, string $metric, ?Carbon $evaluationDate = null): ?array
     {
-        $points = $this->series->seriesFor($user, $metric, self::WINDOW_DAYS);
+        $date = ($evaluationDate ?? Carbon::today())->copy()->startOfDay();
+        $points = $this->series->seriesFor($user, $metric, self::WINDOW_DAYS, $date->copy()->subDay());
+        // Ambiguous duplicate days are excluded rather than inflating coverage.
+        $points = collect($points)->groupBy('date')->filter(fn ($day) => $day->count() === 1)
+            ->map(fn ($day) => $day->first())->values()->all();
 
         if (count($points) < self::MIN_SAMPLES) {
             return null;
@@ -40,7 +45,8 @@ class PersonalBaselineService
         $stddev = sqrt($variance);
         $latest = (float) end($values);
 
-        PersonalBaseline::updateOrCreate(
+        if ($date->isToday()) {
+            PersonalBaseline::updateOrCreate(
             ['user_id' => $user->id, 'metric_type' => $metric, 'window_days' => self::WINDOW_DAYS],
             [
                 'mean_value' => $mean,
@@ -48,7 +54,8 @@ class PersonalBaselineService
                 'sample_count' => $count,
                 'calculated_at' => now(),
             ]
-        );
+            );
+        }
 
         $percentDiff = $mean != 0.0 ? (($latest - $mean) / abs($mean)) * 100 : 0.0;
 
@@ -58,6 +65,9 @@ class PersonalBaselineService
             'sample_count' => $count,
             'latest' => $latest,
             'percent_diff' => $percentDiff,
+            'coverage' => $count / self::WINDOW_DAYS,
+            'window_days' => self::WINDOW_DAYS,
+            'evaluation_date' => $date->toDateString(),
         ];
     }
 }
