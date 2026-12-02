@@ -55,27 +55,19 @@
                     <h2 class="text-lg font-bold text-emerald-950">Kondisi hari ini</h2>
                     <a href="{{ route('settings') }}" class="inline-flex min-h-11 items-center text-xs font-semibold text-emerald-900">Garmin &amp; sinkronisasi</a>
                 </div>
-                <p class="text-xs text-slate-600">{{ $garmin?->last_synced_at?->diffForHumans() ?? 'Belum ada sinkronisasi tercatat' }}</p>
-                <div class="mt-4 grid grid-cols-2 gap-3">
-                    <div class="rounded-2xl bg-white p-4">
-                        <p class="text-xs text-slate-600">Detak jantung istirahat</p>
-                        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $today['resting_heart_rate'] !== null ? round($today['resting_heart_rate']) : '—' }} <span class="text-xs font-normal">bpm</span></p>
-                    </div>
-                    <div class="rounded-2xl bg-white p-4">
-                        <p class="text-xs text-slate-600">Stres Garmin</p>
-                        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $today['stress'] !== null ? round($today['stress']) : '—' }}</p>
-                    </div>
-                </div>
+                <p class="text-xs text-slate-600">Sinkronisasi terakhir: {{ $garmin?->last_synced_at?->diffForHumans() ?? 'belum tercatat' }}</p>
+                <p class="mt-4 text-lg font-semibold text-emerald-950">Tinjau pemulihan sebelum menentukan intensitas</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-700">Perhatikan kualitas tidur, energi dan rasa lelah. Data Garmin membantu evaluasi, tetapi belum cukup untuk memastikan kesiapan latihan secara otomatis.</p>
                 <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-sm text-emerald-900">Lihat detail pemulihan →</a>
             </section>
             <section class="rounded-3xl border border-slate-200 bg-white p-5">
                 <h2 class="text-lg font-bold text-slate-900">Latihan hari ini</h2>
-                <p class="mt-2 text-sm leading-relaxed text-slate-600">Buka program latihan dan sesuaikan dengan kondisi tubuhmu hari ini.</p>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">Lihat jadwal latihanmu. Jika merasa sakit atau sangat lelah, jangan memaksakan sesi berat.</p>
                 <a href="{{ route('training') }}" class="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-emerald-900 px-4 font-semibold text-white">Buka program</a>
                 <a href="{{ route('ai') }}" class="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold text-emerald-900">Diskusi dengan Coach</a>
             </section>
             <details class="rounded-2xl border border-slate-200 bg-white p-4">
-                <summary class="min-h-11 cursor-pointer py-3 font-semibold text-slate-800">Statistik dan riwayat lengkap</summary>
+                <summary class="min-h-11 cursor-pointer py-3 font-semibold text-slate-800">Detail data, grafik dan riwayat</summary>
                 <div class="mt-3 space-y-4">
 
             {{-- 1. BEBAN MINGGU INI + PUNCAK 7 HARI --}}
