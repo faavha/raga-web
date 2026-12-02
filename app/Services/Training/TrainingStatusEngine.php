@@ -22,8 +22,19 @@ class TrainingStatusEngine
         $dailyLoad = $this->gateway->dailyLoadSeries($user, $date, AcuteChronicLoadCalculator::CHRONIC_WINDOW_DAYS);
         $result = $this->calculator->calculate($dailyLoad, $date);
 
+        // Missing days are not verified rest days. Do not interpret a zero-filled ratio.
+        for ($i = 0; $i < AcuteChronicLoadCalculator::CHRONIC_WINDOW_DAYS; $i++) {
+            $key = $date->copy()->subDays($i)->toDateString();
+            if (! array_key_exists($key, $dailyLoad)) {
+                $result['acute_chronic_ratio'] = null;
+                $result['monotony'] = null;
+                $result['risk_level'] = 'insufficient_data';
+                break;
+            }
+        }
+
         $weekStart = $date->copy()->startOfWeek();
-        $weekEnd = $date->copy()->endOfWeek();
+        $weekEnd = $date->copy()->endOfDay();
 
         return $this->upsertByDate($user, $date, [
             'acute_load' => $result['acute_load'],
