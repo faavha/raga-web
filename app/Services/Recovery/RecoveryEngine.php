@@ -52,8 +52,8 @@ class RecoveryEngine
         ]);
 
         return [
-            'recovery' => ['model' => $recoveryScore, 'breakdown' => $recoveryResult['factors']],
-            'readiness' => ['model' => $readinessScore, 'breakdown' => $readinessResult['factors']],
+            'recovery' => ['model' => $recoveryScore, 'breakdown' => $recoveryResult['factors'], 'data_coverage' => $recoveryResult['data_coverage'], 'coverage_status' => $recoveryResult['coverage_status'], 'interpretable_score' => $recoveryResult['interpretable_score']],
+            'readiness' => ['model' => $readinessScore, 'breakdown' => $readinessResult['factors'], 'data_coverage' => $readinessResult['data_coverage'], 'coverage_status' => $readinessResult['coverage_status'], 'interpretable_score' => $readinessResult['interpretable_score']],
         ];
     }
 
