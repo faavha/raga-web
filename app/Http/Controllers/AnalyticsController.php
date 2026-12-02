@@ -47,7 +47,10 @@ class AnalyticsController extends Controller
             ];
         })->all();
 
-        return view('analytics.index', compact('relationships'));
+        $performance = app(\App\Services\Health\PerformanceProfileService::class)
+            ->forDate($user, \Illuminate\Support\Carbon::yesterday());
+
+        return view('analytics.index', compact('relationships', 'performance'));
     }
 
     public function healthTrends(Request $request): View
