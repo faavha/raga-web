@@ -53,6 +53,7 @@ Route::post('/mcp', [McpTransportController::class, 'handle'])->middleware('mcp.
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/training/race-target/gpx', [\App\Http\Controllers\RaceTargetController::class, 'upload'])->name('training.race-target.gpx');
     Route::post('/training/race-target', [\App\Http\Controllers\RaceTargetController::class, 'store'])->name('training.race-target.store');
     Route::get('/training', [TrainingController::class, 'index'])->name('training');
     Route::get('/training/volume', [TrainingController::class, 'volume'])->name('training.volume');
