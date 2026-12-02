@@ -395,15 +395,27 @@ class ImportGarminData extends Command
             $start = Carbon::parse($activity['startTimeLocal']);
             $end = $start->copy()->addSeconds((int) $activity['duration']);
 
-            Workout::where('user_id', $user->id)
-                ->where('source', $this->source)
-                ->where('start_date', $start)
-                ->delete();
+            $scope = Workout::where('user_id', $user->id)->where('source', $this->source);
+            $rawId = $activity['activityId'] ?? null;
+            $externalId = $this->source === 'garmin' && (is_int($rawId) || is_string($rawId))
+                && preg_match('/^[0-9]{1,100}$/D', (string) $rawId) ? (string) $rawId : null;
+            $workout = $externalId !== null
+                ? (clone $scope)->where('external_activity_id', $externalId)->first()
+                : null;
+            if (! $workout) {
+                $legacy = (clone $scope)->where('start_date', $start)
+                    ->when($externalId !== null, fn ($query) => $query->whereNull('external_activity_id'))
+                    ->limit(2)->get();
+                if ($legacy->count() > 1) {
+                    throw new \RuntimeException('Ambiguous legacy workout identity; reconciliation required.');
+                }
+                $workout = $legacy->first() ?? new Workout;
+            }
 
             $avgSpeed = $activity['averageSpeed'] ?? null;
             $pace = ($avgSpeed && $avgSpeed > 0) ? 1000 / $avgSpeed : null;
 
-            $workout = Workout::create([
+            $workout->fill([
                 'user_id' => $user->id,
                 'type' => $activity['activityType']['typeKey'] ?? 'unknown',
                 'name' => $activity['activityName'] ?? null,
@@ -422,6 +434,11 @@ class ImportGarminData extends Command
                 'training_load' => $activity['activityTrainingLoad'] ?? null,
                 'source' => $this->source,
             ]);
+
+            if ($externalId !== null) {
+                $workout->external_activity_id = $externalId;
+            }
+            $workout->save();
 
             $this->importWorkoutSamples($workout, $activity['details'] ?? null);
             $this->importLaps($workout, $activity['laps'] ?? null);
@@ -487,6 +504,7 @@ class ImportGarminData extends Command
         }
 
         if ($rows) {
+            $workout->samples()->delete();
             foreach (array_chunk($rows, 500) as $chunk) {
                 WorkoutSample::insert($chunk);
             }
