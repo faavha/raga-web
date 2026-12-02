@@ -60,6 +60,51 @@
                 <p class="mt-2 text-sm leading-relaxed text-telemetry-slate">Perhatikan kualitas tidur, energi dan rasa lelah. Data Garmin membantu evaluasi, tetapi belum cukup untuk memastikan kesiapan latihan secara otomatis.</p>
                 <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-sm text-emerald-900">Lihat detail pemulihan →</a>
             </section>
+            @php
+                $check = app(\App\Services\Health\DailyCheckInService::class)->forDate($user, today());
+                $screen = (new \App\Services\Health\MedicalSafetyScreen)->assess($check?->safety_answers ?? []);
+            @endphp
+            <section class="rounded-3xl border border-telemetry-line bg-white p-5">
+                <h2 class="text-lg font-bold">Check-in hari ini</h2>
+                @if ($screen['status'] === 'urgent_assessment')
+                    <p role="alert" class="mt-2 font-semibold text-red-800">Hentikan latihan dan cari pertolongan medis segera.</p>
+                @elseif ($screen['status'] === 'clinical_review')
+                    <p class="mt-2 font-semibold text-red-800">Tunda latihan dan konsultasikan keluhan dengan tenaga kesehatan.</p>
+                @elseif ($screen['status'] === 'no_reported_flags')
+                    <p class="mt-2 text-sm">Tidak ada tanda bahaya yang dilaporkan. Ini bukan izin medis untuk berolahraga.</p>
+                @else
+                    <p class="mt-2 text-sm">Screening belum lengkap.</p>
+                @endif
+                @if (session('status')) <p class="mt-2 text-sm">{{ session('status') }}</p> @endif
+                @if ($errors->any()) <p role="alert" class="text-red-800">{{ $errors->first() }}</p> @endif
+                <details class="mt-3" @if (!$check || $errors->any()) open @endif>
+                    <summary class="cursor-pointer py-2 font-semibold">Isi atau perbarui check-in</summary>
+                    <form method="POST" action="{{ route('training.check-in') }}" class="space-y-3">
+                        @csrf
+                        @foreach (['sleep_quality'=>'Kualitas tidur (5 = baik)','energy'=>'Energi (5 = tinggi)','soreness'=>'Nyeri otot (5 = berat)','mood'=>'Suasana hati (5 = baik)','motivation'=>'Motivasi (5 = tinggi)'] as $key => $label)
+                            <label class="block text-sm">{{ $label }}
+                                <select required name="{{ $key }}" class="block w-full rounded-xl">
+                                    <option value="">Pilih</option>
+                                    @for ($i=1;$i<=5;$i++)
+                                        <option value="{{ $i }}" @selected((string) old($key, $check?->$key) === (string) $i)>{{ $i }}</option>
+                                    @endfor
+                                </select>
+                            </label>
+                        @endforeach
+                        <p class="font-semibold">Apakah kamu mengalami gejala berikut?</p>
+                        @foreach (['chest_pain_now'=>'Nyeri dada saat ini','severe_breathlessness_now'=>'Sesak napas berat saat ini','fainting_during_exercise'=>'Pingsan saat berolahraga','new_neurological_symptoms'=>'Gejala saraf baru (misalnya kelemahan mendadak atau sulit bicara)','fever'=>'Demam','acute_illness'=>'Sedang sakit akut','new_exertional_chest_pain'=>'Nyeri dada baru saat beraktivitas','unexplained_dizziness'=>'Pusing tanpa sebab jelas','injury_limiting_movement'=>'Cedera yang membatasi gerakan'] as $key => $label)
+                            <fieldset class="border-b border-telemetry-line pb-2">
+                                <legend class="text-sm">{{ $label }}</legend>
+                                @foreach ([1=>'Ya',0=>'Tidak'] as $value=>$answer)
+                                    <label class="mr-4 inline-flex min-h-11 items-center gap-2 text-sm"><input required type="radio" name="safety_answers[{{ $key }}]" value="{{ $value }}" @checked((string) old('safety_answers.'.$key, isset($check?->safety_answers[$key]) ? (int) $check->safety_answers[$key] : '') === (string) $value)>{{ $answer }}</label>
+                                @endforeach
+                            </fieldset>
+                        @endforeach
+                        <label class="block text-sm">Keluhan lain (opsional)<textarea name="symptoms" maxlength="1000" class="block w-full rounded-xl">{{ old('symptoms', $check?->symptoms) }}</textarea></label>
+                        <button class="min-h-12 w-full rounded-xl bg-emerald-900 text-white font-semibold">Simpan check-in</button>
+                    </form>
+                </details>
+            </section>
             <section class="rounded-3xl border border-telemetry-line bg-white p-5">
                 <h2 class="text-lg font-bold text-telemetry-ink">Latihan hari ini</h2>
                 <p class="mt-2 text-sm leading-relaxed text-telemetry-slate">Lihat jadwal latihanmu. Jika merasa sakit atau sangat lelah, jangan memaksakan sesi berat.</p>
