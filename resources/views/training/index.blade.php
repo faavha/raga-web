@@ -9,6 +9,41 @@
     <div class="py-4 sm:py-6 pb-16">
         <div class="px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
 
+            @php $race = \App\Models\RaceTarget::where('user_id', auth()->id())->first(); @endphp
+            <x-card>
+                <p class="telemetry-label">Target race utama</p>
+                @if ($race)
+                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">{{ $race->name }}</h2>
+                    <p class="mt-1 text-sm text-telemetry-slate">{{ $race->distance_km }} km · {{ $race->race_date->translatedFormat('d M Y') }}</p>
+                    <p class="mt-3 text-lg font-semibold text-telemetry-ink">{{ $race->race_date->isPast() && !$race->race_date->isToday() ? 'Tanggal race telah lewat' : 'H-' . (int) today()->diffInDays($race->race_date) }}</p>
+                    <p class="text-sm text-telemetry-slate">Target: {{ $race->target_minutes ?? '—' }} menit · COT: {{ $race->cutoff_minutes ?? '—' }} menit</p>
+                @else
+                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Tentukan race berikutnya</h2>
+                @endif
+                @if (session('status')) <p class="mt-2 text-sm text-telemetry-ink">{{ session('status') }}</p> @endif
+                <details class="mt-4" @if (!$race || $errors->any()) open @endif>
+                    <summary class="min-h-11 cursor-pointer font-semibold text-telemetry-ink">{{ $race ? 'Ubah target race' : 'Tambah target race' }}</summary>
+                    <form method="POST" action="{{ route('training.race-target.store') }}" class="space-y-3">
+                        @csrf
+                        @foreach ([
+                            ['name','Nama race','text',null],
+                            ['race_date','Tanggal race','date',null],
+                            ['distance_km','Jarak kategori (km)','number','0.1'],
+                            ['target_minutes','Target finish (menit)','number','1'],
+                            ['cutoff_minutes','COT (menit)','number','1'],
+                        ] as [$field,$label,$type,$step])
+                            <label class="block text-sm font-semibold text-telemetry-ink">{{ $label }}
+                                <input name="{{ $field }}" type="{{ $type }}" @if ($step) step="{{ $step }}" min="{{ $step }}" @endif
+                                    value="{{ old($field, $field === 'race_date' ? $race?->race_date?->format('Y-m-d') : $race?->{$field}) }}"
+                                    class="mt-1 block min-h-11 w-full rounded-xl border-telemetry-line bg-white text-telemetry-ink" @if (in_array($field,['name','race_date','distance_km'])) required @endif>
+                                @error($field)<span class="block text-sm text-red-700">{{ $message }}</span>@enderror
+                            </label>
+                        @endforeach
+                        <button class="min-h-11 w-full rounded-xl bg-telemetry-ink px-4 font-semibold text-white">Simpan target</button>
+                    </form>
+                </details>
+                <p class="mt-3 text-xs text-telemetry-slate">Analisis rute GPX belum tersedia.</p>
+            </x-card>
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
