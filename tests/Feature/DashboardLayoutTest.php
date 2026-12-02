@@ -18,7 +18,7 @@ class DashboardLayoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_dashboard_renders_the_command_center_sections(): void
+    public function test_dashboard_renders_daily_guidance_and_expandable_details(): void
     {
         $user = User::factory()->create();
 
@@ -27,7 +27,11 @@ class DashboardLayoutTest extends TestCase
             ->assertOk()
             ->assertSee('Minggu Ini // Beban Aerobik')
             ->assertSee('7 Hari Terakhir // Puncak Beban')
-            ->assertSee('Kondisi Fisiologis')
+            ->assertSee('Kondisi hari ini')
+            ->assertSee('Latihan hari ini')
+            ->assertSee('Detail data, grafik dan riwayat')
+            ->assertSee('Pemulihan dan beban latihan')
+            ->assertSee('Buka program')
             ->assertSee('Athlete Cognitive Engine')
             ->assertSee('Sesi Kronologis')
             ->assertSee('Hari Ini // Biometrik')
