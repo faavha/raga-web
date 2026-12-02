@@ -111,6 +111,8 @@ def collect(client: garminconnect.Garmin, days: int, offset: int = 0) -> dict:
                 client.get_training_readiness, cdate, label=f"training_readiness {cdate}"
             ),
         }
+        if entry["stats"] is None:
+            raise RuntimeError(f"Garmin daily stats unavailable for {cdate}")
         daily.append(entry)
 
     start = (today - timedelta(days=offset + days - 1)).isoformat()
@@ -122,7 +124,9 @@ def collect(client: garminconnect.Garmin, days: int, offset: int = 0) -> dict:
     body_battery = safe(client.get_body_battery, start, end, label="body_battery")
     activities = safe(
         client.get_activities_by_date, start, end, label="activities"
-    ) or []
+    )
+    if not isinstance(activities, list):
+        raise RuntimeError('Garmin activity list unavailable; refusing incomplete sync')
     personal_records = safe(client.get_personal_record, label="personal_records")
 
     for activity in activities[:MAX_ACTIVITY_DETAILS]:
