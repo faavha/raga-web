@@ -11,7 +11,7 @@ use Tests\TestCase;
 /**
  * Tema UI "Swiss Telemetry Sport" — mengunci agar tidak ada halaman yang
  * kembali memakai palet lama (gray/slate/raga/`dark:`) atau bentuk konsumer
- * (rounded-2xl/3xl, gradient, shadow-glow). Kontrak: docs/DESIGN-CONTRACT.md.
+ * (gradient, shadow-glow). Rounded cards are allowed in the mobile redesign.
  *
  * Keluhan dikumpulkan dulu supaya satu kali jalan memberi daftar lengkap
  * halaman yang masih menyimpang, bukan hanya yang pertama.
@@ -23,8 +23,6 @@ class TelemetryThemeTest extends TestCase
     /** Token/kelas tema lama yang tidak boleh muncul lagi di HTML. */
     private const LEGACY_TOKENS = [
         'dark:',
-        'rounded-2xl',
-        'rounded-3xl',
         'shadow-glow',
         'bg-gradient-to',
         'bg-mesh',
