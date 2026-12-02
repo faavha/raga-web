@@ -1,23 +1,18 @@
 @php
     // Navigasi utama (baris atas) — modul yang paling sering dibuka.
     $primaryNav = [
-        ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Dashboard'],
-        ['route' => 'feed', 'active' => 'feed', 'label' => 'Feed'],
-        ['route' => 'training', 'active' => 'training*', 'label' => 'Training'],
-        ['route' => 'health', 'active' => 'health*', 'label' => 'Health'],
-        ['route' => 'analytics', 'active' => 'analytics*', 'label' => 'Analytics'],
-        ['route' => 'ai', 'active' => 'ai', 'label' => 'AI'],
+        ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Hari Ini'],
+        ['route' => 'analytics', 'active' => 'analytics*', 'label' => 'Performa'],
+        ['route' => 'training', 'active' => 'training*', 'label' => 'Program'],
+        ['route' => 'ai', 'active' => 'ai', 'label' => 'Coach'],
     ];
 
     // Strip sekunder — modul analitik & penjelajahan.
     $secondaryNav = [
-        ['route' => 'explore', 'active' => 'explore', 'icon' => '🔍', 'label' => 'Explore'],
-        ['route' => 'segments.index', 'active' => 'segments*', 'icon' => '🏔️', 'label' => 'Segment'],
         ['route' => 'goals.index', 'active' => 'goals*', 'icon' => '🎯', 'label' => 'Goals'],
         ['route' => 'running', 'active' => 'running*', 'icon' => '🏃', 'label' => 'Running'],
         ['route' => 'trail', 'active' => 'trail*', 'icon' => '⛰️', 'label' => 'Trail'],
         ['route' => 'recovery', 'active' => 'recovery', 'icon' => '🔋', 'label' => 'Recovery'],
-        ['route' => 'athlete.dna', 'active' => 'athlete.dna', 'icon' => '🧬', 'label' => 'Athlete DNA'],
         ['route' => 'settings', 'active' => 'settings', 'icon' => '⚙️', 'label' => 'Settings'],
     ];
 
@@ -29,20 +24,15 @@
 
     // Item untuk panel mobile: seluruh modul, dengan ikon.
     $mobileNav = [
-        ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => '🏠', 'label' => 'Dashboard'],
-        ['route' => 'feed', 'active' => 'feed', 'icon' => '📰', 'label' => 'Feed'],
-        ['route' => 'record.index', 'active' => 'record*', 'icon' => '⏺️', 'label' => 'Rekam'],
-        ['route' => 'explore', 'active' => 'explore', 'icon' => '🔍', 'label' => 'Explore'],
-        ['route' => 'segments.index', 'active' => 'segments*', 'icon' => '🏔️', 'label' => 'Segment'],
-        ['route' => 'training', 'active' => 'training*', 'icon' => '🏋️', 'label' => 'Training'],
+        ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => '🏠', 'label' => 'Hari Ini'],
+        ['route' => 'training', 'active' => 'training*', 'icon' => '🏋️', 'label' => 'Program'],
         ['route' => 'goals.index', 'active' => 'goals*', 'icon' => '🎯', 'label' => 'Goals'],
         ['route' => 'running', 'active' => 'running*', 'icon' => '🏃', 'label' => 'Running'],
         ['route' => 'trail', 'active' => 'trail*', 'icon' => '⛰️', 'label' => 'Trail'],
         ['route' => 'health', 'active' => 'health*', 'icon' => '❤️', 'label' => 'Health'],
         ['route' => 'recovery', 'active' => 'recovery', 'icon' => '🔋', 'label' => 'Recovery'],
-        ['route' => 'athlete.dna', 'active' => 'athlete.dna', 'icon' => '🧬', 'label' => 'Athlete DNA'],
-        ['route' => 'analytics', 'active' => 'analytics*', 'icon' => '📊', 'label' => 'Analytics'],
-        ['route' => 'ai', 'active' => 'ai', 'icon' => '🤖', 'label' => 'AI'],
+        ['route' => 'analytics', 'active' => 'analytics*', 'icon' => '📊', 'label' => 'Performa'],
+        ['route' => 'ai', 'active' => 'ai', 'icon' => '🤖', 'label' => 'Coach'],
         ['route' => 'settings', 'active' => 'settings', 'icon' => '⚙️', 'label' => 'Settings'],
     ];
     $mobileNav = array_values(array_filter($mobileNav, $keepRegistered));
@@ -89,14 +79,6 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            @if (Route::has('record.index'))
-                <a
-                    href="{{ route('record.index') }}"
-                    class="hidden items-center gap-1.5 bg-telemetry-ember px-3 py-2 font-display text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-telemetry-ember-dark sm:inline-flex"
-                >
-                    ⏺ Rekam
-                </a>
-            @endif
 
             <x-notification-bell />
 
@@ -186,7 +168,7 @@
                         </x-topnav-link>
                     @endforeach
                 </nav>
-                <p class="telemetry-label hidden xl:block">RAGA // Telemetry Suite</p>
+                <p class="telemetry-label hidden xl:block">Detail analisis</p>
             </div>
         </div>
     @endif
