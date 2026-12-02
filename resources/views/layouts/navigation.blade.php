@@ -50,19 +50,19 @@
     // Bottom tab bar (khusus mobile, `lg:hidden`): 4–5 tujuan utama saja.
     // Item diambil dari $mobileNav yang sudah ada supaya label/`active`-nya
     // tetap satu sumber, lalu disaring lagi dengan Route::has() seperti di atas.
-    $tabRoutes = ['dashboard', 'feed', 'record.index', 'training', 'health'];
-    $tabNav = array_values(array_filter(
-        array_values(array_filter(
-            $mobileNav,
-            static fn (array $item): bool => in_array($item['route'], $tabRoutes, true),
-        )),
-        $keepRegistered,
-    ));
+    $tabNav = array_values(array_filter([
+        ['route' => 'dashboard', 'active' => 'dashboard', 'label' => 'Hari Ini'],
+        ['route' => 'analytics', 'active' => 'analytics*', 'label' => 'Performa'],
+        ['route' => 'training', 'active' => 'training*', 'label' => 'Program'],
+        ['route' => 'ai', 'active' => 'ai', 'label' => 'Coach'],
+    ], $keepRegistered));
 
     // Ikon SVG inline (stroke `currentColor`, 20px) untuk tab bar — dipilih
     // per nama rute; emoji $mobileNav tidak dipakai di sini agar konsisten.
     $tabIcons = [
         'dashboard' => 'M3 10.5 12 3l9 7.5M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5',
+        'analytics' => 'M3 3v18h18M6 15l5-5 4 3 6-8',
+        'ai' => 'M4 4h16v12H9l-5 4V4Z M8 9h8M8 12h5',
         'feed' => 'M4 6h16M4 12h16M4 18h10',
         'record.index' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
         'training' => 'M4 9v6M8 6.5v11M16 6.5v11M20 9v6M8 12h8',
@@ -215,27 +215,27 @@
 @if ($tabNav !== [])
     <nav
         aria-label="Navigasi utama"
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-telemetry-line bg-telemetry-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        class="fixed inset-x-0 bottom-0 z-40 border-t border-telemetry-line bg-[#faf9f5] pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
         <div class="flex items-stretch">
             @foreach ($tabNav as $item)
                 <a
                     href="{{ route($item['route']) }}"
                     @class([
-                        'relative flex h-14 flex-1 flex-col items-center justify-center gap-0.5 px-1 transition-colors',
+                        'relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 transition-colors',
                         'text-telemetry-ink' => request()->routeIs($item['active']),
                         'text-telemetry-slate hover:bg-telemetry-well hover:text-telemetry-ink' => ! request()->routeIs($item['active']),
                     ])
                 >
                     @if (request()->routeIs($item['active']))
-                        <span class="absolute inset-x-4 top-0 h-0.5 bg-telemetry-ember" aria-hidden="true"></span>
+                        <span class="absolute inset-x-4 top-0 h-1 rounded-b-full bg-lime-500" aria-hidden="true"></span>
                     @endif
 
                     <svg class="h-5 w-5 shrink-0" stroke="currentColor" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $tabIcons[$item['route']] ?? $tabIcons['dashboard'] }}" />
                     </svg>
 
-                    <span @class(['telemetry-label truncate', 'text-telemetry-ink' => request()->routeIs($item['active'])])>
+                    <span @class(['text-xs font-semibold truncate', 'text-telemetry-ink' => request()->routeIs($item['active'])])>
                         {{ __($item['label']) }}
                     </span>
                 </a>
