@@ -41,28 +41,42 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">{{ mb_strtoupper($greeting) }}, {{ mb_strtoupper($firstName) }}</h1>
-                <p class="mt-1 text-sm font-medium text-telemetry-slate">
-                    Jalur atletikmu • status hari ini <span class="font-bold {{ $stateTone }}">{{ mb_strtolower($stateLabel) }}</span>
-                </p>
-            </div>
-
-            @if ($garmin)
-                <div class="flex items-center gap-2 border border-telemetry-line bg-white px-3 py-1.5">
-                    <span class="h-1.5 w-1.5 rounded-full {{ $garmin->last_sync_status === 'success' ? 'bg-telemetry-emerald' : 'bg-telemetry-amber' }}"></span>
-                    <span class="telemetry-label">Garmin Connect</span>
-                    <span class="text-[11px] font-semibold text-telemetry-ink">
-                        {{ $garmin->last_synced_at?->diffForHumans() ?? 'belum pernah sync' }}
-                    </span>
-                </div>
-            @endif
+        <div class="mx-auto max-w-5xl">
+            <p class="text-xs font-semibold text-emerald-800">{{ now()->translatedFormat('l, d F Y') }}</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{{ $greeting }}, {{ $firstName }}</h1>
+            <p class="mt-1 text-sm text-slate-600">Kenali tubuhmu. Latihan lebih cerdas.</p>
         </div>
     </x-slot>
 
     <div class="py-4 sm:py-6 pb-16">
-        <div class="space-y-3 sm:space-y-6 px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-5xl space-y-4 px-4 sm:px-6 lg:px-8">
+            <section class="rounded-3xl border border-emerald-100 bg-[#f1f6e8] p-5">
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-lg font-bold text-emerald-950">Kondisi hari ini</h2>
+                    <a href="{{ route('settings') }}" class="inline-flex min-h-11 items-center text-xs font-semibold text-emerald-900">Garmin &amp; sinkronisasi</a>
+                </div>
+                <p class="text-xs text-slate-600">{{ $garmin?->last_synced_at?->diffForHumans() ?? 'Belum ada sinkronisasi tercatat' }}</p>
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl bg-white p-4">
+                        <p class="text-xs text-slate-600">Detak jantung istirahat</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $today['resting_heart_rate'] !== null ? round($today['resting_heart_rate']) : '—' }} <span class="text-xs font-normal">bpm</span></p>
+                    </div>
+                    <div class="rounded-2xl bg-white p-4">
+                        <p class="text-xs text-slate-600">Stres Garmin</p>
+                        <p class="mt-2 text-2xl font-bold text-slate-900">{{ $today['stress'] !== null ? round($today['stress']) : '—' }}</p>
+                    </div>
+                </div>
+                <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-sm text-emerald-900">Lihat detail pemulihan →</a>
+            </section>
+            <section class="rounded-3xl border border-slate-200 bg-white p-5">
+                <h2 class="text-lg font-bold text-slate-900">Latihan hari ini</h2>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">Buka program latihan dan sesuaikan dengan kondisi tubuhmu hari ini.</p>
+                <a href="{{ route('training') }}" class="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-emerald-900 px-4 font-semibold text-white">Buka program</a>
+                <a href="{{ route('ai') }}" class="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold text-emerald-900">Diskusi dengan Coach</a>
+            </section>
+            <details class="rounded-2xl border border-slate-200 bg-white p-4">
+                <summary class="min-h-11 cursor-pointer py-3 font-semibold text-slate-800">Statistik dan riwayat lengkap</summary>
+                <div class="mt-3 space-y-4">
 
             {{-- 1. BEBAN MINGGU INI + PUNCAK 7 HARI --}}
             <section class="grid gap-3 sm:gap-4 lg:grid-cols-5">
@@ -111,55 +125,9 @@
 
             {{-- 2. KONDISI FISIOLOGIS --}}
             <x-card>
-                <x-section-heading title="Kondisi Fisiologis" hint="Model 30 Hari Terakhir" />
-
-                <div class="mb-4 flex flex-wrap items-baseline sm:mb-5 gap-x-3 gap-y-1 border-b border-telemetry-line pb-4">
-                    <span class="telemetry-label">Kondisi saat ini</span>
-                    <span class="telemetry-value text-2xl {{ $stateTone }}">{{ $stateLabel }}</span>
-                    <span class="telemetry-value text-2xl">
-                        ({{ $readiness !== null ? round($readiness) : '--' }}<span class="text-sm text-telemetry-slate">/100</span>)
-                    </span>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <x-metric-tile label="Recovery" :value="$scores['recovery'] !== null ? round($scores['recovery']) : null" />
-
-                    <div class="border border-telemetry-line bg-telemetry-surface p-3 sm:p-4">
-                        <div class="flex items-center justify-between">
-                            <p class="telemetry-label">Readiness</p>
-                            <x-chip :variant="$readiness !== null && $readiness >= 75 ? 'recovery' : 'neutral'">{{ $stateLabel }}</x-chip>
-                        </div>
-                        <p class="mt-2.5 text-[28px] leading-none telemetry-value">{{ $readiness !== null ? round($readiness) : '--' }}</p>
-                    </div>
-
-                    <div class="border border-telemetry-line bg-telemetry-surface p-3 sm:p-4">
-                        <div class="flex items-center justify-between">
-                            <p class="telemetry-label">Konsistensi</p>
-                            <x-chip variant="pace">{{ $scores['consistency_streak'] }} hari beruntun</x-chip>
-                        </div>
-                        <p class="mt-2.5 text-[28px] leading-none telemetry-value">
-                            {{ $scores['consistency_percent'] !== null ? round($scores['consistency_percent']) : '--' }}<span class="ml-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-telemetry-slate">%</span>
-                        </p>
-                    </div>
-
-                    <div class="border border-telemetry-line bg-telemetry-surface p-3 sm:p-4">
-                        <div class="flex items-center justify-between">
-                            <p class="telemetry-label">Beban (ACWR)</p>
-                            <x-chip :variant="$loadChip">{{ $loadLabel }}</x-chip>
-                        </div>
-                        <p class="mt-2.5 text-[28px] leading-none telemetry-value">
-                            {{ $scores['load_ratio'] !== null ? number_format($scores['load_ratio'], 2) : '--' }}
-                        </p>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-[11px] text-telemetry-slate">
-                    Recovery, readiness, dan konsistensi dihitung RAGA dari data kamu sendiri (baseline 30 hari).
-                    ACWR = beban 7 hari dibanding 28 hari.
-                    @if ($readiness === null)
-                        Belum ada skor readiness — <a href="{{ route('recovery') }}" class="font-semibold text-telemetry-ember-deep hover:underline">buka Recovery untuk menghitung sekarang</a>.
-                    @endif
-                </p>
+                <x-section-heading title="Pemulihan dan beban latihan" />
+                <p class="text-sm text-slate-600">Skor eksperimental tersedia di modul Recovery. Jangan gunakan skor saja untuk menentukan intensitas latihan.</p>
+                <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-emerald-900">Buka Recovery →</a>
             </x-card>
 
             {{-- 3. ATHLETE COGNITIVE ENGINE // INSIGHTS --}}
