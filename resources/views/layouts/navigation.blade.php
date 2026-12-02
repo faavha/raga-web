@@ -24,16 +24,13 @@
 
     // Item untuk panel mobile: seluruh modul, dengan ikon.
     $mobileNav = [
-        ['route' => 'dashboard', 'active' => 'dashboard', 'icon' => '🏠', 'label' => 'Hari Ini'],
-        ['route' => 'training', 'active' => 'training*', 'icon' => '🏋️', 'label' => 'Program'],
-        ['route' => 'goals.index', 'active' => 'goals*', 'icon' => '🎯', 'label' => 'Goals'],
-        ['route' => 'running', 'active' => 'running*', 'icon' => '🏃', 'label' => 'Running'],
-        ['route' => 'trail', 'active' => 'trail*', 'icon' => '⛰️', 'label' => 'Trail'],
-        ['route' => 'health', 'active' => 'health*', 'icon' => '❤️', 'label' => 'Health'],
-        ['route' => 'recovery', 'active' => 'recovery', 'icon' => '🔋', 'label' => 'Recovery'],
-        ['route' => 'analytics', 'active' => 'analytics*', 'icon' => '📊', 'label' => 'Performa'],
-        ['route' => 'ai', 'active' => 'ai', 'icon' => '🤖', 'label' => 'Coach'],
-        ['route' => 'settings', 'active' => 'settings', 'icon' => '⚙️', 'label' => 'Settings'],
+        ['route' => 'goals.index', 'active' => 'goals*', 'icon' => '🎯', 'label' => 'Target'],
+        ['route' => 'running', 'active' => 'running*', 'icon' => '🏃', 'label' => 'Lari jalan raya'],
+        ['route' => 'trail', 'active' => 'trail*', 'icon' => '⛰️', 'label' => 'Trail run'],
+        ['route' => 'health', 'active' => 'health*', 'icon' => '❤️', 'label' => 'Kesehatan'],
+        ['route' => 'recovery', 'active' => 'recovery', 'icon' => '🔋', 'label' => 'Pemulihan'],
+        ['route' => 'activities', 'active' => 'activities*', 'icon' => '📋', 'label' => 'Riwayat aktivitas'],
+        ['route' => 'settings', 'active' => 'settings*', 'icon' => '⚙️', 'label' => 'Pengaturan'],
     ];
     $mobileNav = array_values(array_filter($mobileNav, $keepRegistered));
 
@@ -147,8 +144,8 @@
                 type="button"
                 @click="mobileOpen = !mobileOpen"
                 :aria-expanded="mobileOpen"
-                aria-label="Menu"
-                class="flex h-9 w-9 items-center justify-center rounded border border-telemetry-line text-telemetry-slate transition-colors hover:bg-telemetry-well hover:text-telemetry-ink lg:hidden"
+                aria-label="Detail dan pengaturan"
+                class="flex h-11 w-11 items-center justify-center rounded border border-telemetry-line text-telemetry-slate transition-colors hover:bg-telemetry-well hover:text-telemetry-ink lg:hidden"
             >
                 <svg class="h-5 w-5" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -180,7 +177,7 @@
                 <a
                     href="{{ route($item['route']) }}"
                     @class([
-                        'flex items-center gap-2 rounded px-3 py-2 text-sm font-semibold transition-colors',
+                        'flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm font-semibold transition-colors',
                         'bg-telemetry-ink text-white' => request()->routeIs($item['active']),
                         'text-telemetry-slate hover:bg-telemetry-well hover:text-telemetry-ink' => ! request()->routeIs($item['active']),
                     ])
