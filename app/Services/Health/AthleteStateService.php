@@ -22,6 +22,7 @@ class AthleteStateService
             'date' => $day,
             'health' => [
                 'status' => 'not_assessed',
+                'safety_screen' => (new MedicalSafetyScreen)->assess($checkIn?->safety_answers ?? []),
                 'symptoms_reported' => $checkIn === null ? null : filled($checkIn->symptoms),
             ],
             'fitness' => ['status' => 'not_assessed'],
