@@ -5,8 +5,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 class RaceTargetController extends Controller {
     public function checkIn(Request $request): RedirectResponse {
-        app(\App\Services\Health\DailyCheckInService::class)->save($request->user(), array_merge($request->only(['sleep_quality','energy','soreness','mood','motivation','symptoms']), ['date'=>today()->toDateString()]));
-        return redirect()->route('training')->with('status','Check-in hari ini disimpan.');
+        app(\App\Services\Health\DailyCheckInService::class)->save($request->user(), array_merge($request->only(['sleep_quality','energy','soreness','mood','motivation','symptoms','safety_answers']), ['date'=>today()->toDateString()]));
+        return redirect()->back()->with('status','Check-in hari ini disimpan.');
     }
     public function upload(Request $request): RedirectResponse {
         $request->validate(['gpx'=>'required|file|max:5120']);
