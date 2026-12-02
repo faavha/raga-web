@@ -79,6 +79,28 @@
                                 </svg>
                                 <p class="text-xs text-telemetry-slate">0 km — {{ number_format($race->course['distance_m']/1000,2) }} km · {{ round($min) }}–{{ round($valid->max('elevation_m')) }} mdpl (titik sampel)</p>
                             @endif
+                            @php
+                                $routePoints = collect($race->course['route'] ?? []);
+                                $routeLines = [];
+                                if ($routePoints->count() > 1) {
+                                    $lat0 = $routePoints->avg('lat');
+                                    $lon0 = $routePoints->first()['lon'];
+                                    $projected = $routePoints->map(fn($p)=>['x'=>fmod($p['lon']-$lon0+540,360)-180,'y'=>$p['lat']-$lat0,'segment'=>$p['segment']])->map(fn($p)=>array_replace($p,['x'=>$p['x']*cos(deg2rad($lat0))]));
+                                    $scale = min(300/max(0.000001,$projected->max('x')-$projected->min('x')),150/max(0.000001,$projected->max('y')-$projected->min('y')));
+                                    foreach ($projected->groupBy('segment') as $group) {
+                                        $routeLines[] = $group->map(fn($p)=>round(10+($p['x']-$projected->min('x'))*$scale,2).','.round(160-($p['y']-$projected->min('y'))*$scale,2))->implode(' ');
+                                    }
+                                }
+                            @endphp
+                            @if ($routeLines)
+                                <h3 class="mt-4 text-sm font-semibold">Jejak rute</h3>
+                                <svg viewBox="0 0 320 170" class="mt-2 w-full rounded-xl bg-white text-telemetry-ink" role="img" aria-label="Sketsa rute GPX">
+                                    @foreach ($routeLines as $routeLine)
+                                        <polyline points="{{ $routeLine }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                                    @endforeach
+                                </svg>
+                                <p class="text-xs text-telemetry-slate">Sketsa koordinat rute, utara di atas. Bukan peta navigasi.</p>
+                            @endif
                             @if ($terrain->isNotEmpty())
                                 <h3 class="mt-4 text-sm font-semibold">Karakteristik medan</h3>
                                 <p class="text-sm">Kemiringan rata-rata interval teramati: {{ $terrain->min('grade_percent') }}% hingga {{ $terrain->max('grade_percent') }}%.</p>
