@@ -30,11 +30,28 @@ class PerformanceVolumeService
         $distanceCount = 0;
         $durationCount = 0;
         $activeDays = [];
+        $gain = 0.0;
+        $loss = 0.0;
+        $gainCount = 0;
+        $lossCount = 0;
         foreach ($workouts as $workout) {
             $activeDays[$workout->start_date->toDateString()] = true;
             if (is_numeric($workout->distance_meters) && is_finite((float) $workout->distance_meters) && $workout->distance_meters >= 0) {
                 $distance += (float) $workout->distance_meters;
                 $distanceCount++;
+            }
+            foreach (['elevation_gain_meters', 'elevation_loss_meters'] as $field) {
+                $value = $workout->{$field};
+                if (!is_numeric($value) || !is_finite((float) $value) || $value < 0) {
+                    continue;
+                }
+                if ($field === 'elevation_gain_meters') {
+                    $gain += (float) $value;
+                    $gainCount++;
+                } else {
+                    $loss += (float) $value;
+                    $lossCount++;
+                }
             }
             if ($workout->end_date && $workout->end_date->gt($workout->start_date)) {
                 $duration += (int) $workout->start_date->diffInSeconds($workout->end_date);
@@ -53,6 +70,10 @@ class PerformanceVolumeService
             'elapsed_seconds' => $durationCount ? $duration : null,
             'distance_sample_count' => $distanceCount,
             'duration_sample_count' => $durationCount,
+            'elevation_gain_meters' => $gainCount ? $gain : null,
+            'elevation_loss_meters' => $lossCount ? $loss : null,
+            'elevation_gain_sample_count' => $gainCount,
+            'elevation_loss_sample_count' => $lossCount,
             'sync_coverage' => null,
         ];
     }
