@@ -49,7 +49,7 @@ class GpxCourseAnalyzer {
                 elseif ($anchor === null) { $anchor = [$distance,$e]; }
                 elseif ($distance - $anchor[0] >= 100) {
                     $grade = 100 * ($e-$anchor[1])/($distance-$anchor[0]);
-                    $terrain[] = ['start_m'=>round($anchor[0]),'end_m'=>round($distance),'grade_percent'=>round($grade,1),'gain_m'=>round($e-$anchor[1],1)];
+                    $terrain[] = ['segment'=>$segmentIndex,'start_m'=>round($anchor[0]),'end_m'=>round($distance),'grade_percent'=>round($grade,1),'gain_m'=>round($e-$anchor[1],1)];
                     $anchor = [$distance,$e];
                 }
                 $previous = $p;
