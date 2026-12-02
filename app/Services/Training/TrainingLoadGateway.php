@@ -30,9 +30,10 @@ class TrainingLoadGateway
         return $user->workouts()
             ->where('start_date', '>=', $since)
             ->where('start_date', '<=', $asOf->copy()->endOfDay())
-            ->whereNotNull('training_load')
+            ->where('source', 'garmin')
             ->selectRaw('DATE(start_date) as workout_date, SUM(training_load) as total_load')
             ->groupBy('workout_date')
+            ->havingRaw('COUNT(training_load) = COUNT(*) AND MIN(training_load) >= 0')
             ->pluck('total_load', 'workout_date')
             ->map(fn ($value) => (float) $value)
             ->all();
