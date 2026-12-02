@@ -30,8 +30,9 @@ class PersonalBaselineService
     {
         $date = ($evaluationDate ?? Carbon::today())->copy()->startOfDay();
         $points = $this->series->seriesFor($user, $metric, self::WINDOW_DAYS, $date->copy()->subDay());
+        $quality = (new DataQualityService)->assess($points, $date->copy()->subDay(), self::WINDOW_DAYS);
         // Ambiguous duplicate days are excluded rather than inflating coverage.
-        $points = collect($points)->groupBy('date')->filter(fn ($day) => $day->count() === 1)
+        $points = collect($points)->groupBy('date')->filter(fn ($day) => $day->count() === 1 && is_numeric($day->first()['value'] ?? null) && is_finite((float) $day->first()['value']))
             ->map(fn ($day) => $day->first())->values()->all();
 
         if (count($points) < self::MIN_SAMPLES) {
@@ -65,7 +66,8 @@ class PersonalBaselineService
             'sample_count' => $count,
             'latest' => $latest,
             'percent_diff' => $percentDiff,
-            'coverage' => $count / self::WINDOW_DAYS,
+            'coverage' => $quality['coverage'],
+            'data_quality' => $quality,
             'window_days' => self::WINDOW_DAYS,
             'evaluation_date' => $date->toDateString(),
         ];
