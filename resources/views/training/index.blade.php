@@ -1,14 +1,59 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">{{ __('Training') }}</h1>
-            <p class="mt-1 text-sm font-medium text-telemetry-slate">Beban, konsistensi, dan distribusi latihanmu.</p>
+            <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">Program</h1>
+            <p class="mt-1 text-sm font-medium text-telemetry-slate">Target, jadwal, dan arah latihanmu.</p>
         </div>
     </x-slot>
 
     <div class="py-4 sm:py-6 pb-16">
         <div class="px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
 
+            <x-card>
+                <p class="telemetry-label">Arah latihan</p>
+                <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
+                <p class="mt-2 text-sm text-telemetry-slate">Tentukan target race, ikuti jadwal, dan tinjau kondisi tubuh sebelum memilih intensitas.</p>
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <a href="{{ route('goals.index') }}" class="flex min-h-11 items-center justify-center rounded-xl bg-telemetry-ink px-3 text-center text-sm font-semibold text-white">Target & race</a>
+                    <a href="{{ route('training.calendar') }}" class="flex min-h-11 items-center justify-center rounded-xl border border-telemetry-line px-3 text-center text-sm font-semibold text-telemetry-ink">Kalender</a>
+                </div>
+            </x-card>
+            <div>
+                <div class="mb-3 flex items-end justify-between gap-4">
+                    <p class="telemetry-label-lg text-telemetry-ink">Program latihan</p>
+                    <a href="{{ route('training.calendar') }}" class="inline-flex items-center min-h-11 sm:min-h-0 font-display text-[11px] font-bold uppercase tracking-[0.08em] text-telemetry-chrono hover:underline">Lihat Kalender →</a>
+                </div>
+
+                @if ($plans->isEmpty())
+                    <x-card class="text-center py-10">
+                        <p class="telemetry-value text-lg">Belum Ada Training Plan</p>
+                        <p class="mt-2 text-sm text-telemetry-slate">Diskusikan target dan susun jadwal bersama Coach.</p>
+                        <a href="{{ route('ai') }}" class="mt-4 inline-flex min-h-11 items-center rounded-xl bg-telemetry-ink px-4 text-sm font-semibold text-white">Buka Coach</a>
+                    </x-card>
+                @else
+                    <div class="space-y-4">
+                        @foreach ($plans as $plan)
+                            <a href="{{ route('training.plan', $plan) }}">
+                                <x-card class="hover:border-telemetry-line-strong">
+                                    <div class="flex items-center justify-between">
+                                        <div>
+                                            <p class="font-bold text-telemetry-ink">{{ $plan->name }}</p>
+                                            <p class="text-sm text-telemetry-slate">
+                                                {{ ucfirst($plan->status) }} · {{ $plan->start_date->translatedFormat('d M') }} – {{ $plan->target_date->translatedFormat('d M Y') }}
+                                            </p>
+                                        </div>
+                                        <span class="text-sm font-bold text-telemetry-chrono">→</span>
+                                    </div>
+                                </x-card>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            <details class="rounded-2xl border border-telemetry-line bg-white p-4">
+                <summary class="min-h-11 cursor-pointer font-semibold text-telemetry-ink">Statistik dan riwayat latihan</summary>
+                <p class="mb-3 text-xs text-telemetry-slate">Rasio beban bersifat deskriptif, bukan prediksi cedera. Hari tanpa catatan belum tentu hari istirahat.</p>
             <div class="grid sm:grid-cols-2 gap-4">
                 <x-card>
                     <div class="mb-4 flex items-end justify-between gap-4">
@@ -38,8 +83,8 @@
 
                 @php
                     $riskLabels = [
-                        'undertraining' => 'Undertraining', 'optimal' => 'Optimal', 'caution' => 'Waspada',
-                        'high_risk' => 'Risiko Tinggi', 'insufficient_data' => 'Data Belum Cukup',
+                        'undertraining' => 'Beban rendah', 'optimal' => 'Beban relatif stabil', 'caution' => 'Beban meningkat',
+                        'high_risk' => 'Kenaikan beban tinggi', 'insufficient_data' => 'Data Belum Cukup',
                     ];
                     $riskClasses = [
                         'undertraining' => 'border-telemetry-chrono/20 bg-[rgba(0,112,243,0.08)] text-telemetry-chrono-deep',
@@ -51,15 +96,15 @@
                 @endphp
                 <x-card>
                     <div class="mb-4 flex items-end justify-between gap-4">
-                        <p class="telemetry-label">Training Status</p>
+                        <p class="telemetry-label">Perubahan beban</p>
                         <a href="{{ route('training.load') }}" class="inline-flex items-center min-h-11 sm:min-h-0 font-display text-[11px] font-bold uppercase tracking-[0.08em] text-telemetry-chrono hover:underline">Detail →</a>
                     </div>
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="telemetry-label">Acute:Chronic Ratio</p>
+                            <p class="telemetry-label">Rasio beban 7/28 hari</p>
                             <p class="mt-1 telemetry-value text-2xl">{{ $status->acute_chronic_ratio !== null ? number_format($status->acute_chronic_ratio, 2) : '--' }}</p>
                         </div>
-                        <span class="inline-flex h-5 items-center rounded border px-2 text-[10px] font-bold uppercase tracking-[0.08em] {{ $riskClasses[$status->risk_level] }}">{{ $riskLabels[$status->risk_level] }}</span>
+                        <span class="inline-flex h-5 items-center rounded border px-2 text-[10px] font-bold uppercase tracking-[0.08em] {{ $riskClasses[$status->risk_level] ?? $riskClasses['insufficient_data'] }}">{{ $riskLabels[$status->risk_level] ?? 'Data Belum Cukup' }}</span>
                     </div>
                 </x-card>
 
@@ -74,7 +119,7 @@
                             <p class="mt-1 telemetry-value text-xl">{{ $consistency['consistency_percent'] }}%</p>
                         </div>
                         <div>
-                            <p class="telemetry-label">Rest Days</p>
+                            <p class="telemetry-label">Hari tanpa aktivitas tercatat</p>
                             <p class="mt-1 telemetry-value text-xl">{{ $consistency['rest_days'] }}</p>
                         </div>
                         <div>
@@ -98,38 +143,6 @@
                         <p class="text-sm text-telemetry-slate">Belum ada aktivitas 30 hari terakhir.</p>
                     @endforelse
                 </x-card>
-            </div>
-
-            <div>
-                <div class="mb-3 flex items-end justify-between gap-4">
-                    <p class="telemetry-label-lg text-telemetry-ink">Training Plan</p>
-                    <a href="{{ route('training.calendar') }}" class="inline-flex items-center min-h-11 sm:min-h-0 font-display text-[11px] font-bold uppercase tracking-[0.08em] text-telemetry-chrono hover:underline">Lihat Kalender →</a>
-                </div>
-
-                @if ($plans->isEmpty())
-                    <x-card class="text-center py-10">
-                        <p class="telemetry-value text-lg">Belum Ada Training Plan</p>
-                        <p class="mt-2 text-sm text-telemetry-slate">Buat training plan untuk lihat jadwal mingguan kamu di sini.</p>
-                    </x-card>
-                @else
-                    <div class="space-y-4">
-                        @foreach ($plans as $plan)
-                            <a href="{{ route('training.plan', $plan) }}">
-                                <x-card class="hover:border-telemetry-line-strong">
-                                    <div class="flex items-center justify-between">
-                                        <div>
-                                            <p class="font-bold text-telemetry-ink">{{ $plan->name }}</p>
-                                            <p class="text-sm text-telemetry-slate">
-                                                {{ ucfirst($plan->status) }} · {{ $plan->start_date->translatedFormat('d M') }} – {{ $plan->target_date->translatedFormat('d M Y') }}
-                                            </p>
-                                        </div>
-                                        <span class="text-sm font-bold text-telemetry-chrono">→</span>
-                                    </div>
-                                </x-card>
-                            </a>
-                        @endforeach
-                    </div>
-                @endif
             </div>
 
             @if ($personalRecords->isNotEmpty())
@@ -182,6 +195,7 @@
                 </x-card>
             </div>
 
+            </details>
         </div>
     </div>
 </x-app-layout>
