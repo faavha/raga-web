@@ -47,9 +47,9 @@ class RecoveryFactorGateway
     /** @return array{value: ?float, baseline_mean: ?float, baseline_stddev: ?float, sample_count: int} */
     private function factorInput(User $user, string $metricKey, Carbon $date, ?string $baselineMetric = null): array
     {
-        $baseline = $this->baseline->compute($user, $baselineMetric ?? $metricKey);
+        $baseline = $this->baseline->compute($user, $baselineMetric ?? $metricKey, $date);
 
-        $points = $this->series->seriesFor($user, $metricKey, 30);
+        $points = $this->series->seriesFor($user, $metricKey, 1, $date);
         $point = collect($points)->firstWhere('date', $date->toDateString());
 
         return [
