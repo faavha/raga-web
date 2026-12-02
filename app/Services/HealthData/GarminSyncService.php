@@ -165,7 +165,6 @@ class GarminSyncService
                 );
 
                 $connection->update([
-                    'last_synced_at' => now(),
                     'last_sync_status' => 'error',
                     'last_sync_message' => $message,
                 ]);
@@ -183,9 +182,18 @@ class GarminSyncService
             file_put_contents($tmpFile, $result->output());
 
             try {
-                Artisan::call('garmin:import', ['path' => $tmpFile, '--user' => $user->id]);
+                $importCode = Artisan::call('garmin:import', ['path' => $tmpFile, '--user' => $user->id]);
                 $importOutputs[] = trim(Artisan::output());
-                Artisan::call('recovery:calculate', ['--days' => $windowDays, '--user' => $user->id]);
+                Cache::forget('ai-context:user:'.$user->id);
+                $recoveryCode = $importCode === 0
+                    ? Artisan::call('recovery:calculate', ['--days' => $offset + $windowDays, '--user' => $user->id])
+                    : null;
+                if ($importCode !== 0 || $recoveryCode !== 0) {
+                    $message = $importCode !== 0 ? 'Import Garmin gagal.' : 'Data diimpor, tetapi perhitungan recovery gagal.';
+                    $connection->update(['last_sync_status' => 'error', 'last_sync_message' => $message]);
+
+                    return ['status' => 'error', 'days' => $days, 'chunks' => $done, 'import_output' => $this->joinImportOutputs($importOutputs), 'message' => $message];
+                }
             } finally {
                 @unlink($tmpFile);
             }
@@ -250,7 +258,6 @@ class GarminSyncService
 
         if ($result->failed()) {
             $connection->update([
-                'last_synced_at' => now(),
                 'last_sync_status' => 'error',
                 'last_sync_message' => trim($result->errorOutput()) ?: 'Gagal menjalankan sinkronisasi.',
             ]);
@@ -267,9 +274,18 @@ class GarminSyncService
         file_put_contents($tmpFile, $result->output());
 
         try {
-            Artisan::call('garmin:import', ['path' => $tmpFile, '--user' => $user->id]);
+            $importCode = Artisan::call('garmin:import', ['path' => $tmpFile, '--user' => $user->id]);
             $importOutput = trim(Artisan::output());
-            Artisan::call('recovery:calculate', ['--days' => $days, '--user' => $user->id]);
+            Cache::forget('ai-context:user:'.$user->id);
+            $recoveryCode = $importCode === 0
+                ? Artisan::call('recovery:calculate', ['--days' => $days, '--user' => $user->id])
+                : null;
+            if ($importCode !== 0 || $recoveryCode !== 0) {
+                $message = $importCode !== 0 ? 'Import Garmin gagal.' : 'Data diimpor, tetapi perhitungan recovery gagal.';
+                $connection->update(['last_sync_status' => 'error', 'last_sync_message' => $message]);
+
+                return ['status' => 'error', 'days' => $days, 'message' => $message, 'import_output' => $importOutput];
+            }
 
             // Fresh data just landed — drop any cached AI coach context so the
             // next message reflects the new data immediately.
