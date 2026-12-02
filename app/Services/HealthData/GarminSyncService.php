@@ -5,7 +5,6 @@ namespace App\Services\HealthData;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 
 /**
@@ -37,17 +36,8 @@ class GarminSyncService
 
     public static function tokenStorePathForUser(User $user): string
     {
-        $userStore = storage_path('app/garmin_tokens/'.$user->id);
-
-        if (! is_dir($userStore)) {
-            $legacyStore = getenv('HOME') ? getenv('HOME').'/.garmin_tokens' : null;
-            if ($legacyStore && is_dir($legacyStore)) {
-                File::makeDirectory($userStore, 0700, true, true);
-                File::copyDirectory($legacyStore, $userStore);
-            }
-        }
-
-        return $userStore;
+        // Never copy shared legacy credentials into a user's account.
+        return storage_path('app/garmin_tokens/'.$user->id);
     }
 
     /**
