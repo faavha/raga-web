@@ -39,11 +39,12 @@ class MetricSeriesService
     }
 
     /** @return list<array{date: string, value: float}> */
-    public function seriesFor(User $user, string $metric, int $days): array
+    public function seriesFor(User $user, string $metric, int $days, ?Carbon $endDate = null): array
     {
-        $since = Carbon::today()->subDays($days - 1);
+        $end = ($endDate ?? Carbon::today())->copy()->startOfDay();
+        $since = $end->copy()->subDays($days - 1);
 
-        return match ($metric) {
+        $points = match ($metric) {
             'resting_hr' => $this->vitalSeries($user, 'resting_heart_rate', $since),
             'hrv' => $this->vitalSeries($user, 'hrv_overnight_avg', $since),
             'stress' => $this->vitalSeries($user, 'stress_avg', $since),
@@ -63,6 +64,8 @@ class MetricSeriesService
             'vo2max' => $this->vitalSeries($user, 'vo2max', $since),
             default => [],
         };
+
+        return array_values(array_filter($points, fn ($point) => $point['date'] <= $end->toDateString()));
     }
 
     /** Most recent point within the last $lookbackDays, or null if there isn't one. */

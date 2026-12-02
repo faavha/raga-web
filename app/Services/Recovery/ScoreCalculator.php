@@ -33,16 +33,34 @@ abstract class ScoreCalculator
     {
         $breakdown = [];
         $total = 0;
+        $availableWeight = 0;
+        $totalWeight = 0;
 
         foreach ($this->factors() as $spec) {
             $result = $this->scoreFactor($spec, $inputs[$spec['key']] ?? null);
             $breakdown[] = $result;
             $total += $result['contribution'];
+            $totalWeight += $spec['weight'];
+            if (! $result['insufficient_data']) {
+                $availableWeight += $spec['weight'];
+            }
         }
 
         $score = (int) max(0, min(100, self::BASE_SCORE + $total));
 
-        return ['score' => $score, 'factors' => $breakdown];
+        $coverage = $totalWeight > 0 ? $availableWeight / $totalWeight : 0.0;
+
+        return [
+            'score' => $score,
+            'factors' => $breakdown,
+            'data_coverage' => $coverage,
+            'coverage_status' => match (true) {
+                $coverage < 0.5 => 'insufficient',
+                $coverage < 0.8 => 'limited',
+                default => 'high',
+            },
+            'interpretable_score' => $coverage >= 0.5 ? $score : null,
+        ];
     }
 
     /**
@@ -57,7 +75,9 @@ abstract class ScoreCalculator
         $stddev = $input['baseline_stddev'] ?? null;
         $sampleCount = $input['sample_count'] ?? 0;
 
-        if ($value === null || $mean === null || $sampleCount < 7) {
+        if (! is_numeric($value) || ! is_numeric($mean) || ! is_numeric($stddev)
+            || ! is_finite((float) $value) || ! is_finite((float) $mean)
+            || ! is_finite((float) $stddev) || $stddev <= 0 || $sampleCount < 7) {
             return [
                 'key' => $spec['key'],
                 'label' => $spec['label'],

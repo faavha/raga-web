@@ -106,19 +106,35 @@ class HealthManagementTest extends TestCase
     {
         $user = User::factory()->create();
 
-        for ($i = 0; $i < 7; $i++) {
+        for ($i = 1; $i <= 7; $i++) {
             $this->makeVital($user, 'resting_heart_rate', 60 + $i, Carbon::today()->subDays($i));
         }
 
         $baseline = app(PersonalBaselineService::class)->compute($user, 'resting_hr');
 
         $this->assertNotNull($baseline);
+        $this->assertEqualsWithDelta(64.0, $baseline['mean'], 0.00001);
         $this->assertSame(7, $baseline['sample_count']);
         $this->assertDatabaseHas('personal_baselines', [
             'user_id' => $user->id,
             'metric_type' => 'resting_hr',
             'sample_count' => 7,
         ]);
+    }
+
+    public function test_baseline_excludes_evaluation_day_and_future_data(): void
+    {
+        $user = User::factory()->create();
+        $date = Carbon::today()->subDays(2);
+        for ($i = 1; $i <= 7; $i++) {
+            $this->makeVital($user, 'resting_heart_rate', 60, $date->copy()->subDays($i));
+        }
+        $this->makeVital($user, 'resting_heart_rate', 90, $date);
+        $this->makeVital($user, 'resting_heart_rate', 100, $date->copy()->addDay());
+        $baseline = app(PersonalBaselineService::class)->compute($user, 'resting_hr', $date);
+        $this->assertNotNull($baseline);
+        $this->assertSame(7, $baseline['sample_count']);
+        $this->assertEqualsWithDelta(60.0, $baseline['mean'], 0.00001);
     }
 
     public function test_baseline_callout_always_shows_the_non_medical_disclaimer(): void

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'user_id', 'date', 'score', 'hrv_contribution', 'resting_heart_rate_contribution',
     'sleep_contribution', 'stress_contribution', 'training_load_contribution', 'calculated_at',
+    'data_coverage', 'coverage_status', 'interpretable_score',
 ])]
 class RecoveryScore extends Model
 {
@@ -18,6 +19,8 @@ class RecoveryScore extends Model
         return [
             'date' => 'date',
             'calculated_at' => 'datetime',
+            'data_coverage' => 'float',
+            'interpretable_score' => 'integer',
         ];
     }
 
