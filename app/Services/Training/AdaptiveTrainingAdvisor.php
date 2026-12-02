@@ -1,0 +1,28 @@
+<?php
+namespace App\Services\Training;
+
+use App\Models\RaceTarget;
+use Illuminate\Support\Carbon;
+
+class AdaptiveTrainingAdvisor
+{
+    public function advise(RaceTarget $race, Carbon $date, array $state): array
+    {
+        $days = (int) $date->copy()->startOfDay()->diffInDays($race->race_date->copy()->startOfDay(), false);
+        $phase = match(true) {
+            $days < 0 => 'post_race',
+            $days === 0 => 'race_day',
+            $days <= 7 => 'taper',
+            $days <= 21 => 'specific',
+            default => 'build',
+        };
+        $check = $state['check_in'] ?? null;
+        $status = match(true) {
+            ($state['health']['symptoms_reported'] ?? false) => 'symptoms',
+            $check === null => 'check_in_required',
+            ($check['energy'] ?? 0) <= 2 || ($check['sleep_quality'] ?? 0) <= 2 || ($check['soreness'] ?? 5) >= 4 => 'reduce',
+            default => 'review_plan',
+        };
+        return ['days_to_race'=>$days,'phase'=>$phase,'status'=>$status,'automatic_workout'=>null];
+    }
+}
