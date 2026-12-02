@@ -144,6 +144,7 @@ class MetricSeriesService
             ->whereColumn('wake_time', '>', 'bedtime')
             ->orderBy('wake_time')
             ->get()
+            ->filter(fn ($s) => $s->totalDurationMinutes() > 0 && $s->totalDurationMinutes() <= 1440)
             ->map(fn ($s) => [
                 'date' => $s->wake_time->toDateString(),
                 'value' => round($s->totalDurationMinutes() / 60, 2),
