@@ -16,6 +16,7 @@ use App\Models\WorkoutSample;
 use App\Services\Training\RelativeEffortCalculator;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 class ImportGarminData extends Command
 {
@@ -70,14 +71,16 @@ class ImportGarminData extends Command
 
         $this->source = (string) ($this->option('source') ?: self::SOURCE);
 
-        foreach ($payload['daily'] ?? [] as $day) {
-            $this->importDay($user, $day);
-        }
+        DB::transaction(function () use ($payload, $user, $relativeEffort) {
+            foreach ($payload['daily'] ?? [] as $day) {
+                $this->importDay($user, $day);
+            }
 
-        $this->importBodyComposition($user, $payload['body_composition'] ?? null);
-        $this->importBodyBattery($user, $payload['body_battery'] ?? []);
-        $this->importActivities($user, $payload['activities'] ?? [], $relativeEffort);
-        $this->importPersonalRecords($user, $payload['personal_records'] ?? null);
+            $this->importBodyComposition($user, $payload['body_composition'] ?? null);
+            $this->importBodyBattery($user, $payload['body_battery'] ?? []);
+            $this->importActivities($user, $payload['activities'] ?? [], $relativeEffort);
+            $this->importPersonalRecords($user, $payload['personal_records'] ?? null);
+        });
 
         $this->info(ucfirst($this->source).' import complete for '.$user->email);
 
