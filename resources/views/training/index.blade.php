@@ -125,6 +125,32 @@
                     </form>
                 @endif
             </x-card>
+            @if ($race)
+                @php
+                    $prep = app(\App\Services\Trail\RacePreparationService::class)->summarize($race, \Illuminate\Support\Carbon::yesterday());
+                @endphp
+                <x-card>
+                    <p class="telemetry-label">Bukti latihan Garmin · 12 minggu</p>
+                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Persiapan menghadapi race</h2>
+                    <p class="mt-2 text-sm text-telemetry-slate">{{ $prep['activity_count'] }} sesi lari tercatat hingga kemarin. Bandingkan sesi terbesar dengan tuntutan rute.</p>
+                    @foreach ([
+                        ['Jarak','distance_meters','race_distance_m',1000,'km'],
+                        ['Elevasi naik','elevation_gain_meters','race_gain_m',1,'m'],
+                        ['Elevasi turun','elevation_loss_meters','race_loss_m',1,'m'],
+                    ] as [$label,$key,$demand,$divisor,$unit])
+                        <div class="mt-4 border-t border-telemetry-line pt-3">
+                            <p class="text-sm font-semibold text-telemetry-ink">{{ $label }}</p>
+                            <div class="mt-2 grid grid-cols-2 gap-3 text-sm">
+                                <div><p class="text-xs text-telemetry-slate">Terbesar dalam satu sesi</p><strong>{{ $prep['metrics'][$key]['max'] === null ? '—' : number_format($prep['metrics'][$key]['max']/$divisor,1).' '.$unit }}</strong></div>
+                                <div><p class="text-xs text-telemetry-slate">Tuntutan race</p><strong>{{ $prep[$demand] === null ? '—' : number_format($prep[$demand]/$divisor,1).' '.$unit }}</strong></div>
+                            </div>
+                            <p class="mt-1 text-xs text-telemetry-slate">{{ $prep['metrics'][$key]['count'] }} sesi dengan data.</p>
+                        </div>
+                    @endforeach
+                    <p class="mt-4 text-sm text-telemetry-ink">Durasi sesi terpanjang: {{ $prep['longest_elapsed_seconds'] === null ? 'Belum ada data' : number_format($prep['longest_elapsed_seconds']/3600,1).' jam' }}</p>
+                    <p class="mt-3 text-xs text-telemetry-slate">Ini perbandingan deskriptif, bukan skor kesiapan atau jaminan finish. Maksimum tiap metrik dapat berasal dari sesi berbeda. Cakupan sinkronisasi belum diketahui. Tidak perlu meniru seluruh jarak atau elevasi race dalam satu latihan.</p>
+                </x-card>
+            @endif
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
