@@ -42,7 +42,27 @@
                         <button class="min-h-11 w-full rounded-xl bg-telemetry-ink px-4 font-semibold text-white">Simpan target</button>
                     </form>
                 </details>
-                <p class="mt-3 text-xs text-telemetry-slate">Analisis rute GPX belum tersedia.</p>
+                @if ($race)
+                    @if ($race->course)
+                        <div class="mt-4 rounded-xl bg-telemetry-well p-3">
+                            <p class="font-semibold text-telemetry-ink">Rute dari GPX</p>
+                            <div class="mt-2 grid grid-cols-3 gap-2 text-sm">
+                                <div>Jarak <strong class="block">{{ number_format($race->course['distance_m']/1000,2) }} km</strong></div>
+                                <div>D+ <strong class="block">{{ $race->course['gain_m'] === null ? '—' : round($race->course['gain_m']).' m' }}</strong></div>
+                                <div>D- <strong class="block">{{ $race->course['loss_m'] === null ? '—' : round($race->course['loss_m']).' m' }}</strong></div>
+                            </div>
+                            <p class="mt-2 text-xs text-telemetry-slate">Elevasi mentah GPX, belum dikoreksi noise. Cakupan elevasi {{ round($race->course['elevation_coverage']*100) }}%.</p>
+                        </div>
+                    @endif
+                    <form method="POST" action="{{ route('training.race-target.gpx') }}" enctype="multipart/form-data" class="mt-4 space-y-2">
+                        @csrf
+                        <label class="block text-sm font-semibold text-telemetry-ink">Upload / ganti GPX
+                            <input type="file" name="gpx" accept=".gpx,application/gpx+xml" required class="mt-2 block w-full text-sm">
+                        </label>
+                        @error('gpx')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                        <button class="min-h-11 w-full rounded-xl border border-telemetry-line font-semibold text-telemetry-ink">Analisis rute</button>
+                    </form>
+                @endif
             </x-card>
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
