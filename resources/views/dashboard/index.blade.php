@@ -43,8 +43,8 @@
     <x-slot name="header">
         <div class="mx-auto max-w-5xl">
             <p class="text-xs font-semibold text-emerald-800">{{ now()->translatedFormat('l, d F Y') }}</p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">{{ $greeting }}, {{ $firstName }}</h1>
-            <p class="mt-1 text-sm text-slate-600">Kenali tubuhmu. Latihan lebih cerdas.</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-telemetry-ink">{{ $greeting }}, {{ $firstName }}</h1>
+            <p class="mt-1 text-sm text-telemetry-slate">Kenali tubuhmu. Latihan lebih cerdas.</p>
         </div>
     </x-slot>
 
@@ -55,19 +55,19 @@
                     <h2 class="text-lg font-bold text-emerald-950">Kondisi hari ini</h2>
                     <a href="{{ route('settings') }}" class="inline-flex min-h-11 items-center text-xs font-semibold text-emerald-900">Garmin &amp; sinkronisasi</a>
                 </div>
-                <p class="text-xs text-slate-600">Sinkronisasi terakhir: {{ $garmin?->last_synced_at?->diffForHumans() ?? 'belum tercatat' }}</p>
+                <p class="text-xs text-telemetry-slate">Sinkronisasi terakhir: {{ $garmin?->last_synced_at?->diffForHumans() ?? 'belum tercatat' }}</p>
                 <p class="mt-4 text-lg font-semibold text-emerald-950">Tinjau pemulihan sebelum menentukan intensitas</p>
-                <p class="mt-2 text-sm leading-relaxed text-slate-700">Perhatikan kualitas tidur, energi dan rasa lelah. Data Garmin membantu evaluasi, tetapi belum cukup untuk memastikan kesiapan latihan secara otomatis.</p>
+                <p class="mt-2 text-sm leading-relaxed text-telemetry-slate">Perhatikan kualitas tidur, energi dan rasa lelah. Data Garmin membantu evaluasi, tetapi belum cukup untuk memastikan kesiapan latihan secara otomatis.</p>
                 <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-sm text-emerald-900">Lihat detail pemulihan →</a>
             </section>
-            <section class="rounded-3xl border border-slate-200 bg-white p-5">
-                <h2 class="text-lg font-bold text-slate-900">Latihan hari ini</h2>
-                <p class="mt-2 text-sm leading-relaxed text-slate-600">Lihat jadwal latihanmu. Jika merasa sakit atau sangat lelah, jangan memaksakan sesi berat.</p>
+            <section class="rounded-3xl border border-telemetry-line bg-white p-5">
+                <h2 class="text-lg font-bold text-telemetry-ink">Latihan hari ini</h2>
+                <p class="mt-2 text-sm leading-relaxed text-telemetry-slate">Lihat jadwal latihanmu. Jika merasa sakit atau sangat lelah, jangan memaksakan sesi berat.</p>
                 <a href="{{ route('training') }}" class="mt-4 flex min-h-12 items-center justify-center rounded-2xl bg-emerald-900 px-4 font-semibold text-white">Buka program</a>
                 <a href="{{ route('ai') }}" class="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold text-emerald-900">Diskusi dengan Coach</a>
             </section>
-            <details class="rounded-2xl border border-slate-200 bg-white p-4">
-                <summary class="min-h-11 cursor-pointer py-3 font-semibold text-slate-800">Detail data, grafik dan riwayat</summary>
+            <details class="rounded-2xl border border-telemetry-line bg-white p-4">
+                <summary class="min-h-11 cursor-pointer py-3 font-semibold text-telemetry-ink">Detail data, grafik dan riwayat</summary>
                 <div class="mt-3 space-y-4">
 
             {{-- 1. BEBAN MINGGU INI + PUNCAK 7 HARI --}}
@@ -118,7 +118,7 @@
             {{-- 2. KONDISI FISIOLOGIS --}}
             <x-card>
                 <x-section-heading title="Pemulihan dan beban latihan" />
-                <p class="text-sm text-slate-600">Skor eksperimental tersedia di modul Recovery. Jangan gunakan skor saja untuk menentukan intensitas latihan.</p>
+                <p class="text-sm text-telemetry-slate">Skor eksperimental tersedia di modul Recovery. Jangan gunakan skor saja untuk menentukan intensitas latihan.</p>
                 <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-emerald-900">Buka Recovery →</a>
             </x-card>
 
