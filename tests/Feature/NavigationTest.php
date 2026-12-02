@@ -15,7 +15,7 @@ class NavigationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_top_navigation_replaces_the_sidebar_and_links_every_module(): void
+    public function test_navigation_exposes_core_modules_and_hides_legacy_modules(): void
     {
         $user = User::factory()->create();
 
@@ -29,15 +29,22 @@ class NavigationTest extends TestCase
 
         // Shell baru + strip sekunder.
         $response->assertSee('mobileOpen', false);
-        $response->assertSee('RAGA // Telemetry Suite');
+        $response->assertSee('Detail analisis');
 
-        // Setiap modul tetap punya tautan di halaman.
+        // Modul inti tetap terjangkau.
         foreach ([
-            'dashboard', 'feed', 'training', 'health', 'analytics', 'ai',
-            'explore', 'segments.index', 'goals.index', 'running', 'trail',
-            'recovery', 'settings', 'record.index',
+            'dashboard', 'training', 'health', 'analytics', 'ai',
+            'goals.index', 'running', 'trail', 'recovery', 'settings', 'activities',
         ] as $route) {
             $response->assertSee(route($route), false);
+        }
+
+        foreach (['feed', 'explore', 'segments.index', 'record.index', 'athlete.dna'] as $route) {
+            $response->assertDontSee('href="'.route($route).'"', false);
+        }
+
+        foreach (['Hari Ini', 'Performa', 'Program', 'Coach'] as $label) {
+            $response->assertSee($label);
         }
     }
 
