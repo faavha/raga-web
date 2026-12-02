@@ -205,6 +205,45 @@
                     <p class="mt-3 text-sm text-telemetry-slate">Siapkan nutrisi dan hidrasi yang telah dicoba saat latihan. Sesuaikan dengan durasi, cuaca dan lokasi pos resmi.</p>
                 </x-card>
             @endif
+            @if ($race)
+                @php
+                    $state = app(\App\Services\Health\AthleteStateService::class)->forDate(auth()->user(), \Illuminate\Support\Carbon::today());
+                    $advice = app(\App\Services\Training\AdaptiveTrainingAdvisor::class)->advise($race, \Illuminate\Support\Carbon::today(), $state);
+                    $phaseLabels = ['post_race'=>'Pemulihan pascarace','race_day'=>'Hari race','taper'=>'Menjaga kesegaran','specific'=>'Persiapan spesifik','build'=>'Membangun kemampuan'];
+                    $phaseText = ['post_race'=>'Tinjau pemulihan sebelum kembali berlatih.','race_day'=>'Ikuti strategi yang telah dicoba dan sesuaikan dengan kondisi.','taper'=>'Jangan mengejar kekurangan volume mendadak.','specific'=>'Tinjau latihan yang sesuai karakter rute tanpa lonjakan beban.','build'=>'Bangun kemampuan secara bertahap sesuai riwayat latihan.'];
+                    $statusText = ['symptoms'=>'Ada keluhan tercatat. Tunda latihan berat dan evaluasi keluhan; cari bantuan medis bila diperlukan.','check_in_required'=>'Isi check-in sebelum menentukan intensitas.','reduce'=>'Pertimbangkan mengurangi intensitas atau beristirahat.','review_plan'=>'Tinjau jadwal dan kondisi tubuh; check-in bukan izin otomatis untuk latihan berat.'];
+                @endphp
+                <x-card>
+                    <p class="telemetry-label">Penyesuaian harian · panduan awal</p>
+                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">{{ $phaseLabels[$advice['phase']] }}</h2>
+                    <p class="mt-2 text-sm">{{ $phaseText[$advice['phase']] }}</p>
+                    <p class="mt-3 rounded-xl bg-telemetry-well p-3 text-sm">{{ $statusText[$advice['status']] }}</p>
+                    <details class="mt-3" @if (!$state['check_in']) open @endif>
+                        <summary class="min-h-11 cursor-pointer font-semibold">Check-in kondisi hari ini</summary>
+                        <form method="POST" action="{{ route('training.check-in') }}" class="space-y-3">
+                            @csrf
+                            @foreach (['sleep_quality'=>'Kualitas tidur','energy'=>'Energi','soreness'=>'Nyeri otot (1 ringan, 5 berat)','mood'=>'Suasana hati','motivation'=>'Motivasi'] as $key=>$label)
+                                <label class="block text-sm font-semibold">{{ $label }}
+                                    <select name="{{ $key }}" required class="mt-1 block min-h-11 w-full rounded-xl border-telemetry-line">
+                                        <option value="">Pilih 1–5</option>
+                                        @for ($i=1;$i<=5;$i++)
+                                            <option value="{{ $i }}" @selected((string)old($key,$state['check_in'][$key] ?? '') === (string)$i)>{{ $i }}</option>
+                                        @endfor
+                                    </select>
+                                    @error($key)<span class="text-red-700">{{ $message }}</span>@enderror
+                                </label>
+                            @endforeach
+                            <p class="text-xs text-telemetry-slate">Selain nyeri otot, 1 berarti rendah/buruk dan 5 tinggi/baik.</p>
+                            <label class="block text-sm font-semibold">Keluhan (opsional)
+                                <textarea name="symptoms" maxlength="1000" class="mt-1 block w-full rounded-xl border-telemetry-line">{{ old('symptoms', \App\Models\DailyCheckIn::where('user_id',auth()->id())->whereDate('date',today())->value('symptoms')) }}</textarea>
+                            </label>
+                            @error('symptoms')<p class="text-sm text-red-700">{{ $message }}</p>@enderror
+                            <button class="min-h-11 w-full rounded-xl bg-telemetry-ink font-semibold text-white">Simpan check-in</button>
+                        </form>
+                    </details>
+                    <p class="mt-3 text-xs text-telemetry-slate">Panduan fase dan check-in belum menghasilkan jadwal otomatis atau menggunakan skor recovery sebagai keputusan medis.</p>
+                </x-card>
+            @endif
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
