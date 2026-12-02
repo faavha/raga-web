@@ -91,15 +91,25 @@ class MetricSeriesService
     private function bodyBatteryNetSeries(User $user, Carbon $since): array
     {
         $charged = $user->vitalMeasurements()->where('type', 'body_battery_charged')->where('date', '>=', $since)
-            ->get()->keyBy(fn ($v) => $v->date->toDateString());
+            ->where('source', 'garmin')->get()->groupBy(fn ($v) => $v->date->toDateString());
         $drained = $user->vitalMeasurements()->where('type', 'body_battery_drained')->where('date', '>=', $since)
-            ->get()->keyBy(fn ($v) => $v->date->toDateString());
+            ->where('source', 'garmin')->get()->groupBy(fn ($v) => $v->date->toDateString());
 
-        $dates = $charged->keys()->merge($drained->keys())->unique()->sort()->values();
+        $dates = $charged->keys()->intersect($drained->keys())->filter(function ($date) use ($charged, $drained) {
+            if ($charged[$date]->count() !== 1 || $drained[$date]->count() !== 1) {
+                return false;
+            }
+            foreach ([$charged[$date]->first()->value, $drained[$date]->first()->value] as $value) {
+                if (! is_numeric($value) || ! is_finite((float) $value)) {
+                    return false;
+                }
+            }
+            return true;
+        })->sort()->values();
 
         return $dates->map(fn ($date) => [
             'date' => $date,
-            'value' => (float) (($charged[$date]->value ?? 0) - ($drained[$date]->value ?? 0)),
+            'value' => (float) ($charged[$date]->first()->value - $drained[$date]->first()->value),
         ])->all();
     }
 
