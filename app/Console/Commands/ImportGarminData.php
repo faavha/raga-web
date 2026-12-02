@@ -136,9 +136,15 @@ class ImportGarminData extends Command
             return;
         }
 
-        $bedtime = Carbon::parse($dto['sleepStartTimestampGMT'], 'UTC')->setTimezone(config('app.timezone'));
-        $wake = Carbon::parse($dto['sleepEndTimestampGMT'], 'UTC')->setTimezone(config('app.timezone'));
-        if ($wake->lte($bedtime)) {
+        $parseTimestamp = static function ($value): Carbon {
+            return (is_numeric($value)
+                ? Carbon::createFromTimestampMs((int) $value, 'UTC')
+                : Carbon::parse($value, 'UTC'))->setTimezone(config('app.timezone'));
+        };
+        $bedtime = $parseTimestamp($dto['sleepStartTimestampGMT']);
+        $wake = $parseTimestamp($dto['sleepEndTimestampGMT']);
+        if ($wake->lte($bedtime) || $bedtime->diffInHours($wake) > 24
+            || $wake->toDateString() !== $date) {
             return;
         }
 
