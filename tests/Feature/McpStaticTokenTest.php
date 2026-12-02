@@ -23,10 +23,27 @@ class McpStaticTokenTest extends TestCase
         $response = $this->withToken($token)->postJson('/mcp', $this->rpc());
 
         $response->assertOk()
-            ->assertJsonPath('result.tools.0.name', 'raga_overview');
+            ->assertJsonPath('result.tools.0.name', 'raga_overview')
+            ->assertJsonPath('result.tools.0._meta.securitySchemes.0.type', 'oauth2');
 
-        $names = collect($response->json('result.tools'))->pluck('name');
-        $this->assertTrue($names->contains('raga_sync_garmin'));
+        $tools = collect($response->json('result.tools'))->keyBy('name');
+        $this->assertTrue($tools['raga_overview']['annotations']['readOnlyHint']);
+        $this->assertFalse($tools['raga_sync_garmin']['annotations']['readOnlyHint']);
+        $this->assertTrue($tools['raga_sync_garmin']['annotations']['openWorldHint']);
+    }
+
+    public function test_mcp_resource_metadata_is_available_at_both_discovery_urls(): void
+    {
+        config(['app.url' => 'https://raga.example']);
+
+        foreach (['', '/mcp'] as $suffix) {
+            $this->getJson('/.well-known/oauth-protected-resource'.$suffix)
+                ->assertOk()
+                ->assertExactJson([
+                    'resource' => 'https://raga.example/mcp',
+                    'authorization_servers' => ['https://raga.example'],
+                ]);
+        }
     }
 
     public function test_mcp_endpoint_rejects_a_request_with_no_token(): void

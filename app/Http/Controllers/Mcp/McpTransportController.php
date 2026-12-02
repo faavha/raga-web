@@ -21,7 +21,7 @@ class McpTransportController extends Controller
 {
     private const PROTOCOL_VERSION = '2025-06-18';
 
-    /** @var array<string, array{method: string, description: string}> */
+    /** @var array<string, array{method: ?string, description: string, readable?: bool, inputSchema?: array}> */
     private const TOOLS = [
         'raga_overview' => [
             'method' => 'overview',
@@ -194,6 +194,11 @@ class McpTransportController extends Controller
                 'name' => $name,
                 'description' => $tool['description'],
                 'inputSchema' => $tool['inputSchema'] ?? ['type' => 'object', 'properties' => (object) []],
+                'annotations' => [
+                    'readOnlyHint' => $tool['readable'] ?? true,
+                    'openWorldHint' => $name === 'raga_sync_garmin',
+                ],
+                '_meta' => ['securitySchemes' => [['type' => 'oauth2']]],
             ];
         }
 
