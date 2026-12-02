@@ -19,11 +19,16 @@ class DailyCheckInService
             'mood' => ['required', 'integer', 'between:1,5'],
             'motivation' => ['required', 'integer', 'between:1,5'],
             'symptoms' => ['nullable', 'string', 'max:1000'],
+            'safety_answers' => ['sometimes', 'array:chest_pain_now,severe_breathlessness_now,fainting_during_exercise,new_neurological_symptoms,fever,acute_illness,new_exertional_chest_pain,unexplained_dizziness,injury_limiting_movement'],
+            'safety_answers.*' => ['required', 'boolean'],
         ])->validate();
 
         $date = $data['date'];
         $attributes = array_diff_key($data, ['date' => true]);
         $attributes['symptoms'] = $data['symptoms'] ?? null;
+        if (isset($data['safety_answers'])) {
+            $attributes['safety_answers'] = json_encode(array_map(fn ($value) => (bool) $value, $data['safety_answers']), JSON_THROW_ON_ERROR);
+        }
         DailyCheckIn::query()->upsert(
             [array_merge($attributes, ['user_id' => $user->id, 'date' => $date])],
             ['user_id', 'date'],
