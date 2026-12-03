@@ -24,18 +24,20 @@ class RecoveryController extends Controller
         $since = $today->copy()->subDays(self::HISTORY_DAYS - 1);
 
         $recoveryHistory = $user->recoveryScores()
-            ->where('date', '>=', $since)
+            ->whereDate('date', '>=', $since)
+            ->whereNotNull('interpretable_score')
             ->orderBy('date')
             ->get()
-            ->map(fn ($r) => ['date' => $r->date->toDateString(), 'value' => (float) $r->score])
+            ->map(fn ($r) => ['date' => $r->date->toDateString(), 'value' => (float) $r->interpretable_score])
             ->values()
             ->all();
 
         $readinessHistory = $user->readinessScores()
-            ->where('date', '>=', $since)
+            ->whereDate('date', '>=', $since)
+            ->whereNotNull('interpretable_score')
             ->orderBy('date')
             ->get()
-            ->map(fn ($r) => ['date' => $r->date->toDateString(), 'value' => (float) $r->score])
+            ->map(fn ($r) => ['date' => $r->date->toDateString(), 'value' => (float) $r->interpretable_score])
             ->values()
             ->all();
 
