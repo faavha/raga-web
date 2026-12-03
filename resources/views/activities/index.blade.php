@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">{{ mb_strtoupper(__('Activities')) }}</h1>
+        <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">Aktivitas</h1>
         <p class="mt-1 text-sm font-medium text-telemetry-slate">Semua aktivitas yang tersinkron dari Garmin.</p>
     </x-slot>
 
@@ -10,7 +10,7 @@
             {{-- Filter bar --}}
             <x-card class="!p-4">
                 <form method="GET" action="{{ route('activities') }}" class="flex flex-wrap items-end gap-3">
-                    <div class="flex-1 min-w-[160px]">
+                    <div class="flex-1 min-w-0 basis-full sm:basis-auto">
                         <x-input-label for="search" value="Cari (tipe aktivitas)" />
                         <x-text-input id="search" name="search" type="text" placeholder="mis. running" :value="$filters['search'] ?? ''" />
                     </div>
@@ -79,14 +79,14 @@
                     @endphp
                     <a href="{{ route('activities.show', $workout) }}" class="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-telemetry-well sm:gap-4 sm:px-5 sm:py-4">
                         <div class="flex items-center gap-3 min-w-0">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-telemetry-well text-xl">{{ $icon }}</span>
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-telemetry-well text-xl">{{ $icon }}</span>
                             <div class="min-w-0">
                                 <p class="truncate font-semibold text-telemetry-ink">{{ \App\Support\ActivityTypeIcon::label($workout->type) }}</p>
                                 <p class="text-xs text-telemetry-slate">{{ $workout->start_date->translatedFormat('d M Y, H:i') }}</p>
                             </div>
                         </div>
                         <div class="shrink-0 text-right text-sm">
-                            <p class="telemetry-value text-sm">{{ $workout->distance_meters ? number_format($workout->distance_meters / 1000, 2).' km' : '--' }}</p>
+                            <p class="telemetry-value text-sm">{{ $workout->distance_meters !== null ? number_format($workout->distance_meters / 1000, 2).' km' : '--' }}</p>
                             <p class="text-xs text-telemetry-slate">{{ intdiv($durationMin, 60) }}h {{ $durationMin % 60 }}m</p>
                         </div>
                     </a>
