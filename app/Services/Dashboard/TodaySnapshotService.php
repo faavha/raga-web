@@ -11,7 +11,7 @@ class TodaySnapshotService
 
     /**
      * @return array{
-     *     readiness: ?float,
+     *     readiness: ?int,
      *     sleep: array{minutes: ?float, score: ?int},
      *     hrv: ?float,
      *     resting_heart_rate: ?float,
@@ -43,7 +43,7 @@ class TodaySnapshotService
         $todayActivity = $user->activitySummaries()->whereDate('date', $today)->first();
 
         return [
-            'readiness' => $readinessScore?->score,
+            'readiness' => $readinessScore?->interpretable_score,
             'sleep' => [
                 'minutes' => $sleep?->totalDurationMinutes(),
                 'score' => $sleep?->sleep_score,
