@@ -60,7 +60,7 @@
 
             <x-card>
                 <h3 class="mb-3 telemetry-label-lg text-telemetry-ink">Riwayat</h3>
-                <x-health-trend-chart :series="$trendSeries" :ranges="[7, 30, 90]" />
+                <x-health-trend-chart :series="$trendSeries" :ranges="[7, 30, 90]" :range-labels="[7 => '7D', 30 => '30D', 90 => '90D']" />
             </x-card>
 
         </div>
