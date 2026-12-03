@@ -31,7 +31,7 @@
         @stack('head')
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-telemetry-canvas">
+        <div class="min-h-screen bg-telemetry-canvas lg:pl-60">
             @include('layouts.navigation')
 
             <!-- Main column -->
