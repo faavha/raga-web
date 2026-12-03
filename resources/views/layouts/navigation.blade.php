@@ -114,7 +114,7 @@
                     type="button"
                     @click="userMenu = !userMenu"
                     :aria-expanded="userMenu"
-                    aria-label="Menu profil" class="flex min-h-11 items-center gap-2 rounded-xl border border-transparent p-1 transition-colors hover:border-telemetry-line hover:bg-telemetry-well"
+                    aria-label="Menu profil" class="flex min-h-11 items-center gap-2 rounded-xl border border-transparent p-1 transition-colors motion-reduce:transition-none hover:border-telemetry-line hover:bg-telemetry-well"
                 >
                     @if (Auth::user()->avatar_path)
                         <img src="{{ asset(Auth::user()->avatar_path) }}" alt="Foto profil {{ Auth::user()->name }}" class="h-8 w-8 shrink-0 rounded-full object-cover" />
@@ -144,25 +144,25 @@
                         </p>
                     </div>
 
-                    <a href="{{ route('profile.edit') }}" class="block px-3 py-2 text-sm font-medium text-telemetry-slate transition-colors hover:bg-telemetry-well hover:text-telemetry-ink">
+                    <a href="{{ route('profile.edit') }}" class="block px-3 py-2 text-sm font-medium text-telemetry-slate transition-colors motion-reduce:transition-none hover:bg-telemetry-well hover:text-telemetry-ink">
                         {{ __('Profil') }}
                     </a>
 
                     @if (Route::has('goals.index'))
-                        <a href="{{ route('goals.index') }}" class="block px-3 py-2 text-sm font-medium text-telemetry-slate transition-colors hover:bg-telemetry-well hover:text-telemetry-ink">
+                        <a href="{{ route('goals.index') }}" class="block px-3 py-2 text-sm font-medium text-telemetry-slate transition-colors motion-reduce:transition-none hover:bg-telemetry-well hover:text-telemetry-ink">
                             {{ __('Goals') }}
                         </a>
                     @endif
 
                     @if (Route::has('settings'))
-                        <a href="{{ route('settings') }}" class="block px-3 py-2 text-sm font-medium text-telemetry-slate transition-colors hover:bg-telemetry-well hover:text-telemetry-ink">
+                        <a href="{{ route('settings') }}" class="block px-3 py-2 text-sm font-medium text-telemetry-slate transition-colors motion-reduce:transition-none hover:bg-telemetry-well hover:text-telemetry-ink">
                             {{ __('Settings') }}
                         </a>
                     @endif
 
                     <form method="POST" action="{{ route('logout') }}" class="border-t border-telemetry-line">
                         @csrf
-                        <button type="submit" class="block w-full px-3 py-2 text-left text-sm font-semibold text-telemetry-ember-deep transition-colors hover:bg-telemetry-well">
+                        <button type="submit" class="block w-full px-3 py-2 text-left text-sm font-semibold text-telemetry-ember-deep transition-colors motion-reduce:transition-none hover:bg-telemetry-well">
                             {{ __('Log Out') }}
                         </button>
                     </form>
@@ -173,8 +173,9 @@
                 type="button"
                 @click="mobileOpen = !mobileOpen"
                 :aria-expanded="mobileOpen"
+                aria-controls="raga-mobile-menu"
                 aria-label="Detail dan pengaturan"
-                class="flex h-11 w-11 items-center justify-center rounded border border-telemetry-line text-telemetry-slate transition-colors hover:bg-telemetry-well hover:text-telemetry-ink lg:hidden"
+                class="flex h-11 w-11 items-center justify-center rounded border border-telemetry-line text-telemetry-slate transition-colors motion-reduce:transition-none hover:bg-telemetry-well hover:text-telemetry-ink lg:hidden"
             >
                 <svg class="h-5 w-5" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -200,14 +201,14 @@
     @endif
 
     {{-- Panel mobile: seluruh modul --}}
-    <div x-show="mobileOpen" x-cloak class="border-t border-telemetry-line bg-white lg:hidden">
+    <div id="raga-mobile-menu" x-show="mobileOpen" x-cloak class="border-t border-telemetry-line bg-white lg:hidden">
         <nav class="grid grid-cols-2 gap-1 px-4 py-3">
             @foreach ($mobileNav as $item)
                 <a
                     href="{{ route($item['route']) }}"
                     @if(request()->routeIs($item['active'])) aria-current="page" @endif
                     @class([
-                        'flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm font-semibold transition-colors',
+                        'flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm font-semibold transition-colors motion-reduce:transition-none',
                         'bg-telemetry-ink text-white' => request()->routeIs($item['active']),
                         'text-telemetry-slate hover:bg-telemetry-well hover:text-telemetry-ink' => ! request()->routeIs($item['active']),
                     ])
@@ -230,8 +231,9 @@
             @foreach ($tabNav as $item)
                 <a
                     href="{{ route($item['route']) }}"
+                    @if(request()->routeIs($item['active'])) aria-current="page" @endif
                     @class([
-                        'relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 transition-colors',
+                        'relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 transition-colors motion-reduce:transition-none',
                         'text-[#123b2b] bg-[#eff6d9]' => request()->routeIs($item['active']),
                         'text-telemetry-slate hover:bg-telemetry-well hover:text-telemetry-ink' => ! request()->routeIs($item['active']),
                     ])

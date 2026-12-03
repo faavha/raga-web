@@ -23,10 +23,6 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        <!-- Registrasi service worker + tombol "Pasang aplikasi".
-             (Tag manifest/theme-color/ikon sudah ditulis di <head> di atas.) -->
-        @include('partials.pwa')
-
         <!-- Meta tambahan per halaman (mis. manifest PWA & theme-color). -->
         @stack('head')
     </head>

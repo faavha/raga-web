@@ -60,7 +60,10 @@
         <article class="rounded-3xl border border-telemetry-line bg-white p-5 shadow-sm">
             <h2 class="text-sm font-bold text-telemetry-ink">Target Race</h2>
             @if ($race)
-                <div class="mt-3 rounded-2xl bg-gradient-to-br from-[#315c48] to-[#123b2b] p-4 text-white">
+                <div class="relative isolate mt-3 overflow-hidden rounded-2xl bg-[#123b2b] p-4 text-white">
+                    <img src="{{ asset('images/raga-mountain-dawn.webp') }}" alt="" width="960" height="540"
+                        class="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%] opacity-40">
+                    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#0b251b] to-transparent"></div>
                     <p class="text-lg font-bold break-words">{{ $race->name }}</p>
                     <p class="mt-1 text-sm">{{ number_format($race->distance_km,1) }} km · {{ $race->race_date->translatedFormat('d M Y') }}</p>
                     <span class="mt-3 inline-block rounded-full bg-[#b7e52d] px-3 py-1 text-xs font-bold text-[#10271e]">{{ $days > 0 ? $days.' hari lagi' : ($days === 0 ? 'Hari race' : 'Tanggal race telah lewat') }}</span>
