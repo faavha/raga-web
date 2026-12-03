@@ -14,7 +14,8 @@
                         maxZoom: 19,
                     }).addTo(map);
 
-                    const line = L.polyline(latlngs, { color: '#6C5CE7', weight: 4 }).addTo(map);
+                    L.polyline(latlngs, { color: '#10291c', weight: 7, interactive: false }).addTo(map);
+                    const line = L.polyline(latlngs, { color: '#c4e742', weight: 4 }).addTo(map);
                     L.circleMarker(latlngs[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#1baf7a', fillOpacity: 1 }).addTo(map);
                     L.circleMarker(latlngs[latlngs.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#e34948', fillOpacity: 1 }).addTo(map);
 
@@ -22,8 +23,7 @@
                 });
             },
         }"
-        x-init="init()"
     >
-        <div x-ref="map" class="h-72 w-full overflow-hidden rounded-lg border border-telemetry-line"></div>
+        <div x-ref="map" class="raga-route-map h-64 w-full overflow-hidden rounded-xl border border-telemetry-line sm:h-80"></div>
     </div>
 @endif

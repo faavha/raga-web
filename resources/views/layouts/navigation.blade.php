@@ -63,36 +63,36 @@
     ];
 @endphp
 
-<aside class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-y-auto bg-[#123b2b] px-4 py-6 text-white lg:flex" aria-label="Navigasi desktop">
-    <a href="{{ route('dashboard') }}" class="mb-8 flex items-center gap-3 rounded-xl px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">
-        <svg aria-hidden="true" viewBox="0 0 32 32" class="h-10 w-10 shrink-0 rounded-xl bg-[#b7e52d] p-1.5 text-[#123b2b]" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 26 13 6l6 11 4-7 7 16H2Z" stroke-linejoin="round"/></svg>
-        <span><span class="block text-2xl font-bold tracking-tight">RAGA</span><span class="block text-[10px] text-emerald-100">Personal Performance Lab</span></span>
+<aside class="raga-sidebar fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-y-auto bg-[#123b2b] px-4 py-6 text-white lg:flex" aria-label="Navigasi desktop">
+    <a href="{{ route('dashboard') }}" class="mb-6 flex items-center gap-3 rounded-xl px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">
+        <svg aria-hidden="true" viewBox="0 0 32 32" class="h-9 w-9 shrink-0 text-white" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 26 13 6l6 11 4-7 7 16H2Z" stroke-linejoin="round"/></svg>
+        <span class="text-2xl font-bold tracking-tight">RAGA</span>
     </a>
-    @foreach (['Utama' => $primaryNav, 'Analisis & pengaturan' => $mobileNav] as $group => $items)
+    @php
+        $desktopRoutes = ['dashboard', 'analytics', 'training', 'ai', 'health', 'recovery', 'activities', 'trail', 'goals.index', 'running', 'settings'];
+        $desktopItems = collect(array_merge($primaryNav, $mobileNav))->keyBy('route');
+        $desktopLabels = ['training' => 'Program & Race', 'ai' => 'Coach AI', 'activities' => 'Aktivitas', 'trail' => 'Trail'];
+    @endphp
+    @foreach (['Modul RAGA' => array_filter(array_map(fn ($route) => $desktopItems->get($route), $desktopRoutes))] as $group => $items)
         <nav aria-label="{{ $group }}" class="mb-5 space-y-1">
-            <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-100">{{ $group }}</p>
             @foreach ($items as $item)
                 <a href="{{ route($item['route']) }}" @if(request()->routeIs($item['active'])) aria-current="page" @endif
-                    @class(['flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300 motion-reduce:transition-none', 'bg-[#b7e52d] text-[#10271e]' => request()->routeIs($item['active']), 'text-emerald-50 hover:bg-white/10' => !request()->routeIs($item['active'])])>
+                    @class(['flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300 motion-reduce:transition-none', 'bg-[#24633b] text-white' => request()->routeIs($item['active']), 'text-emerald-50 hover:bg-white/10' => !request()->routeIs($item['active'])])>
                     <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $tabIcons[$item['route']] ?? $tabIcons['dashboard'] }}"/></svg>
-                    <span>{{ __($item['label']) }}</span>
+                    <span>{{ $desktopLabels[$item['route']] ?? __($item['label']) }}</span>
                 </a>
             @endforeach
         </nav>
     @endforeach
-    <div class="mt-auto pt-6" aria-hidden="true">
-        <svg viewBox="0 0 208 90" class="w-full rounded-xl" fill="none"><path d="M0 90V65L55 12 94 53 130 5 208 68V90Z" fill="#24553e"/><path d="M0 90V76L45 45 90 75 151 37 208 75V90Z" fill="#36704c"/><path d="M0 90 65 66 115 85 175 61 208 76V90Z" fill="#194832"/></svg>
-        <p class="mt-3 text-xs leading-relaxed text-emerald-100">Understand your body.<br>Train smarter.</p>
-    </div>
 </aside>
 
 <header
-    x-data="{ mobileOpen: false, userMenu: false }" @keydown.escape.window="mobileOpen = false; userMenu = false"
-    class="sticky top-0 z-40 border-b border-telemetry-line bg-telemetry-surface pt-[env(safe-area-inset-top)]"
+    x-data="{ mobileOpen: false, userMenu: false }" @keydown.escape.window="mobileOpen = false; userMenu = false" @raga-menu.window="mobileOpen = $event.detail.open" x-effect="$dispatch('raga-menu-state', { open: mobileOpen })"
+    class="raga-topbar sticky top-0 z-40 border-b border-telemetry-line bg-telemetry-surface pt-[env(safe-area-inset-top)]"
 >
     {{-- Baris utama --}}
     <div class="flex h-14 items-center justify-between gap-2 px-4 sm:px-6 lg:h-16 lg:gap-4 lg:px-8">
-        <a href="{{ route('dashboard') }}" class="shrink-0">
+        <a href="{{ route('dashboard') }}" class="shrink-0 lg:invisible">
             <x-application-logo />
         </a>
 
@@ -224,6 +224,7 @@
 {{-- Bottom tab bar — hanya mobile; di `lg` ke atas top nav di atas yang dipakai. --}}
 @if ($tabNav !== [])
     <nav
+        x-data="{ expanded: false }" @raga-menu-state.window="expanded = $event.detail.open"
         aria-label="Navigasi utama"
         class="fixed inset-x-0 bottom-0 z-40 border-t border-telemetry-line bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
@@ -251,6 +252,11 @@
                     </span>
                 </a>
             @endforeach
+            <button type="button" @click="$dispatch('raga-menu', {open: !expanded})" :aria-expanded="expanded"
+                aria-controls="raga-mobile-menu" class="flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-telemetry-slate">
+                <svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+                Lainnya
+            </button>
         </div>
     </nav>
 @endif

@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">Program</h1>
+            <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">Program &amp; Race</h1>
             <p class="mt-1 text-sm font-medium text-telemetry-slate">Target, jadwal, dan arah latihanmu.</p>
         </div>
     </x-slot>
@@ -9,8 +9,20 @@
     <div class="py-4 sm:py-6 pb-16">
         <div class="px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
 
+            @php
+                $calendar = app(\App\Services\Training\TrainingCalendarService::class)->forMonth(auth()->user(), today());
+            @endphp
+            <nav class="raga-segments" aria-label="Program dan race">
+                <a href="#kalender" >Kalender</a>
+                <a href="#program-latihan">Program</a>
+                <a href="#target-race">Race</a>
+            </nav>
+            <div id="kalender" class="scroll-mt-24">
+                @include('training.calendar-grid', ['linkPlannedDays' => false])
+            </div>
+
             @php $race = \App\Models\RaceTarget::where('user_id', auth()->id())->first(); @endphp
-            <x-card>
+            <x-card id="target-race" class="scroll-mt-24">
                 <p class="telemetry-label">Target race utama</p>
                 @if ($race)
                     <h2 class="mt-3 rounded-2xl bg-gradient-to-br from-[#315c48] to-[#123b2b] p-5 text-2xl font-bold text-white">{{ $race->name }}</h2>
@@ -257,7 +269,7 @@
             @endif
             <x-card>
                 <p class="telemetry-label">Arah latihan</p>
-                <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
+                <h2 id="program-latihan" class="scroll-mt-24 mt-2 text-xl font-bold text-telemetry-ink">Latihan menuju targetmu</h2>
                 <p class="mt-2 text-sm text-telemetry-slate">Tentukan target race, ikuti jadwal, dan tinjau kondisi tubuh sebelum memilih intensitas.</p>
                 <div class="mt-4 grid grid-cols-2 gap-3">
                     <a href="{{ route('goals.index') }}" class="flex min-h-11 items-center justify-center rounded-xl bg-telemetry-ink px-3 text-center text-sm font-semibold text-white">Target & race</a>

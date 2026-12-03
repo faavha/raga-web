@@ -36,9 +36,11 @@
                             </div>
                             <span class="rounded px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] {{ $categoryClasses }}">{{ $model->interpretable_score === null ? 'Data belum cukup' : 'Eksperimental' }}</span>
                         </div>
-                        <div class="mt-4 flex items-center gap-4"><svg viewBox="0 0 100 100" class="h-24 w-24 shrink-0" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#dde5d9" stroke-width="9"/>@if($model->interpretable_score !== null)<circle cx="50" cy="50" r="42" fill="none" stroke="#23704b" stroke-width="9" pathLength="100" stroke-dasharray="{{ $model->interpretable_score }} 100" stroke-linecap="round" transform="rotate(-90 50 50)"/>@endif</svg><p class="telemetry-value text-5xl">{{ $model->interpretable_score ?? '—' }}<span class="text-sm"> /100</span></p></div>
+                        <x-raga-gauge class="mt-3" :score="$model->interpretable_score" :label="$card['title']" />
 
-                        <div class="mt-5 pt-4 border-t border-telemetry-line space-y-2">
+
+                        <div class="mt-5 pt-4 border-t border-telemetry-line raga-factor-list">
+                            <h2 class="font-bold">Komponen {{ $card['title'] }}</h2>
                             @foreach ($card['data']['breakdown'] as $factor)
                                 <div class="flex items-center justify-between text-sm">
                                     <span class="text-telemetry-slate">{{ $factor['label'] }}</span>

@@ -1,8 +1,8 @@
-@props(['series', 'ranges' => [7, 30, 90]])
+@props(['series', 'ranges' => [7, 30, 90], 'rangeLabels' => []])
 
 <x-chart-math />
 
-<div x-data="healthTrendChart(@js($series), @js($ranges))">
+<div x-data="healthTrendChart(@js($series), @js($ranges), @js($rangeLabels))">
     <div class="flex flex-wrap gap-2">
         <template x-for="key in metricKeys" :key="key">
             <button
@@ -29,7 +29,7 @@
                     @click="range = r; hoverIndex = null" :aria-pressed="range === r"
                     :class="range === r ? 'bg-telemetry-surface text-telemetry-ink' : 'text-telemetry-slate hover:text-telemetry-ink'"
                     class="inline-flex items-center justify-center min-h-11 sm:min-h-0 rounded px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] transition"
-                    x-text="r >= 365 ? '1Y' : (r >= 180 ? '6M' : r + 'D')"
+                    x-text="rangeLabels[r] ?? (r >= 365 ? '1Y' : (r >= 180 ? '6M' : r + 'D'))"
                 ></button>
             </template>
         </div>
@@ -77,11 +77,12 @@
 @once
     <script>
         document.addEventListener('alpine:init', () => {
-            Alpine.data('healthTrendChart', (seriesData, ranges) => ({
+            Alpine.data('healthTrendChart', (seriesData, ranges, rangeLabels) => ({
                 series: seriesData,
                 metricKeys: Object.keys(seriesData),
                 activeMetric: Object.keys(seriesData)[0],
                 availableRanges: ranges,
+                rangeLabels,
                 range: ranges[0],
                 width: 600,
                 height: 190,
@@ -95,7 +96,13 @@
 
                 get currentPoints() {
                     const all = this.currentSeries.points;
-                    return all.slice(Math.max(0, all.length - this.range));
+                    if (!Object.keys(this.rangeLabels).length) {
+                        return all.slice(Math.max(0, all.length - this.range));
+                    }
+                    const cutoff = new Date();
+                    cutoff.setHours(0, 0, 0, 0);
+                    cutoff.setDate(cutoff.getDate() - this.range + 1);
+                    return all.filter(point => new Date(point.date + 'T00:00:00') >= cutoff);
                 },
 
                 get scaledPoints() {
