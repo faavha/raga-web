@@ -8,7 +8,7 @@
         <title>{{ config('app.name', 'RAGA') }}</title>
 
         <!-- PWA Meta & Icons -->
-        <meta name="theme-color" content="#F8F9FA">
+        <meta name="theme-color" content="#F8F7F2">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="RAGA">
@@ -46,7 +46,7 @@
                 @endisset
 
                 <!-- Page Content -->
-                <main class="pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+                <main id="main-content" class="min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
                     {{ $slot }}
                 </main>
             </div>
