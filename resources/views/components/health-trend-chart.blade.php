@@ -7,7 +7,7 @@
         <template x-for="key in metricKeys" :key="key">
             <button
                 type="button"
-                @click="activeMetric = key"
+                @click="activeMetric = key; hoverIndex = null" :aria-pressed="activeMetric === key"
                 :class="activeMetric === key
                     ? 'border-telemetry-ember bg-telemetry-ember text-white'
                     : 'border-telemetry-line bg-telemetry-well text-telemetry-slate hover:border-telemetry-line-strong hover:text-telemetry-ink'"
@@ -17,7 +17,7 @@
         </template>
     </div>
 
-    <div class="mt-4 flex items-center justify-between gap-4">
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div>
             <p class="text-3xl telemetry-value" x-text="latestLabel"></p>
             <p class="mt-1 telemetry-label" x-text="currentSeries.label + (currentSeries.unit ? ' (' + currentSeries.unit + ')' : '')"></p>
@@ -26,7 +26,7 @@
             <template x-for="r in availableRanges" :key="r">
                 <button
                     type="button"
-                    @click="range = r"
+                    @click="range = r; hoverIndex = null" :aria-pressed="range === r"
                     :class="range === r ? 'bg-telemetry-surface text-telemetry-ink' : 'text-telemetry-slate hover:text-telemetry-ink'"
                     class="inline-flex items-center justify-center min-h-11 sm:min-h-0 rounded px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] transition"
                     x-text="r >= 365 ? '1Y' : (r >= 180 ? '6M' : r + 'D')"
@@ -51,7 +51,7 @@
             <line x1="0" :x2="width" :y1="padTop" :y2="padTop" stroke="currentColor" class="text-telemetry-line" stroke-width="1" />
             <line x1="0" :x2="width" :y1="height - padBottom" :y2="height - padBottom" stroke="currentColor" class="text-telemetry-line" stroke-width="1" />
 
-            <path :d="areaPath" :fill="currentSeries.color" fill-opacity="0.08" stroke="none"></path>
+            <path :d="areaPath" :fill="currentSeries.color" fill-opacity="0.18" stroke="none"></path>
             <path :d="linePath" fill="none" :stroke="currentSeries.color" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
 
             <template x-if="lastPoint">
@@ -126,7 +126,7 @@
                 },
 
                 get hoverPoint() {
-                    return this.hoverIndex !== null ? this.scaledPoints[this.hoverIndex] : null;
+                    return this.hoverIndex !== null ? (this.scaledPoints[this.hoverIndex] ?? null) : null;
                 },
 
                 get hoverPercent() {
