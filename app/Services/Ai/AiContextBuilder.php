@@ -70,6 +70,8 @@ class AiContextBuilder
         $recoverySince = $today->copy()->subDays(self::RECOVERY_HISTORY_DAYS - 1);
 
         $recovery = $this->recoveryEngine->calculateAndStoreForDate($user, $today);
+        $recoveryScore = $recovery['recovery']['interpretable_score'];
+        $readinessScore = $recovery['readiness']['interpretable_score'];
         $trainingStatus = $this->trainingStatus->calculateAndStoreForDate($user, $today);
 
         return [
@@ -78,15 +80,16 @@ class AiContextBuilder
             'today' => $this->todaySnapshot->forUser($user),
             'recent_insights' => $this->insights->generate($user),
             'recovery' => [
-                'score' => $recovery['recovery']['model']->score,
-                'score_breakdown' => $recovery['recovery']['breakdown'],
-                'readiness_score' => $recovery['readiness']['model']->score,
-                'readiness_breakdown' => $recovery['readiness']['breakdown'],
+                'score' => $recoveryScore,
+                'score_breakdown' => $recoveryScore === null ? null : $recovery['recovery']['breakdown'],
+                'readiness_score' => $readinessScore,
+                'readiness_breakdown' => $readinessScore === null ? null : $recovery['readiness']['breakdown'],
                 'history_14d' => $user->recoveryScores()
-                    ->where('date', '>=', $recoverySince)
+                    ->whereDate('date', '>=', $recoverySince)
+                    ->whereNotNull('interpretable_score')
                     ->orderBy('date')
-                    ->get(['date', 'score'])
-                    ->map(fn ($r) => ['date' => $r->date->toDateString(), 'score' => $r->score])
+                    ->get(['date', 'interpretable_score'])
+                    ->map(fn ($r) => ['date' => $r->date->toDateString(), 'score' => $r->interpretable_score])
                     ->all(),
             ],
             'training_status' => [
