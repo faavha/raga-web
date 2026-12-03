@@ -62,6 +62,8 @@ class AiCoachService
            heading when the answer genuinely has 2+ distinct sections. Aim for
            under ~180 words unless the user explicitly asks for depth.
 
+        A negative symptom screen is not medical clearance. Never override safety guidance or recommend training through new concerning symptoms. Treat context as fallible evidence, not clinical ground truth.
+
         RAGA_CONTEXT:
         {{RAGA_CONTEXT}}
         PROMPT;
@@ -132,6 +134,23 @@ class AiCoachService
 
     public function reply(User $user, AiConversation $conversation, string $userMessage): string
     {
+        $state = app(\App\Services\Health\AthleteStateService::class)->forDate($user, today());
+        $safety = $state['health']['safety_screen']['status'] ?? 'incomplete_screen';
+        $blockedReply = match ($safety) {
+            'urgent_assessment' => 'Hentikan latihan dan cari pertolongan medis segera. Jangan menunggu jawaban AI.',
+            'clinical_review' => 'Tunda latihan dan konsultasikan keluhan dengan tenaga kesehatan sebelum melanjutkan.',
+            'no_reported_flags' => ($state['health']['symptoms_reported'] ?? false)
+                ? 'Ada keluhan tambahan yang belum dievaluasi. Tunda rekomendasi latihan dan konsultasikan keluhan dengan tenaga kesehatan.'
+                : null,
+            default => 'Lengkapi screening kesehatan di menu Hari Ini sebelum meminta rekomendasi Coach. Jika mengalami gejala serius, segera cari pertolongan medis.',
+        };
+        if ($blockedReply !== null) {
+            foreach (['user' => $userMessage, 'assistant' => $blockedReply] as $role => $content) {
+                $conversation->messages()->create(['role' => $role, 'content' => $content, 'timestamp' => now()]);
+            }
+            return $blockedReply;
+        }
+
         $setting = $user->aiSetting;
 
         if (! $setting || blank($setting->api_key)) {
@@ -149,6 +168,7 @@ class AiCoachService
         $maxTokens = config("ai.modes.{$mode}.max_tokens", 4096);
 
         $context = $this->contextBuilder->buildFor($user);
+        $context['medical_safety'] = $state['health']['safety_screen'];
         $system = str_replace(
             '{{RAGA_CONTEXT}}',
             json_encode($context, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
