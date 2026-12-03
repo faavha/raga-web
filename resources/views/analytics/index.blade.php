@@ -12,7 +12,25 @@
             @php
                 $current = $performance['volume']['current'];
                 $previous = $performance['volume']['previous'];
+                $vo2 = $performance['vo2max'];
+                $vo2Points = auth()->user()->vitalMeasurements()->where('type', 'vo2max')->where('source', 'garmin')
+                    ->whereBetween('date', [today()->subDays(364), today()->endOfDay()])->orderBy('date')->get()
+                    ->groupBy(fn ($row) => $row->date->toDateString())->filter(fn ($rows) => $rows->count() === 1)
+                    ->map(fn ($rows, $date) => ['date' => $date, 'value' => (float) $rows->first()->value])
+                    ->filter(fn ($point) => is_finite($point['value']) && $point['value'] > 0)->values()->all();
+                $vo2Series = ['vo2max' => ['label' => 'VO₂max', 'unit' => 'ml/kg/min', 'color' => '#23704b', 'decimals' => 1, 'points' => $vo2Points]];
+
             @endphp
+            <x-card class="raga-performance-chart">
+                <h2 class="font-bold">VO₂max (estimasi)</h2>
+                <p class="mt-2 telemetry-value text-3xl">{{ $vo2Points ? number_format(end($vo2Points)['value'], 1, ',', '.') : '—' }}
+                    @if ($vo2Points) <small class="text-sm font-medium">ml/kg/min</small>@endif
+                </p>
+                @if ($vo2['change_absolute'] !== null)
+                    <p class="mt-1 text-sm text-emerald-800">{{ sprintf('%+.1f', $vo2['change_absolute']) }} dibanding periode 28 hari sebelumnya</p>
+                @endif
+                <x-health-trend-chart :series="$vo2Series" :ranges="[28, 90, 180, 365]" :range-labels="[28 => '4 Minggu', 90 => '3 Bulan', 180 => '6 Bulan', 365 => '1 Tahun']" />
+            </x-card>
             <x-card class="border-emerald-200 bg-gradient-to-br from-white to-[#eff6e7]">
                 <p class="telemetry-label">Garmin · 28 hari terakhir hingga kemarin</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Konsistensi latihan</h2>

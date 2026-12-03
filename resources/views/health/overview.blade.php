@@ -9,6 +9,26 @@
     <div class="py-4 sm:py-6 pb-16">
         <div class="px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
 
+            @php
+                $hrv = app(\App\Services\Health\MetricSeriesService::class)->latest(auth()->user(), 'hrv');
+                $sleep = auth()->user()->sleepSessions()->latest('wake_time')->first();
+                $summary = [
+                    ['heart', 'Resting HR', $today['resting_hr']['value'], 'bpm'],
+                    ['pulse', 'HRV', $hrv['value'] ?? null, 'ms'],
+                    ['pulse', 'Stress', $today['stress']['value'], ''],
+                    ['sleep', 'Skor tidur', $sleep?->sleep_score, '/100'],
+                ];
+            @endphp
+            <section class="raga-panel raga-health-summary">
+                <h2>Pengukuran terakhir</h2>
+                @foreach ($summary as [$icon, $label, $value, $unit])
+                    <div><span class="raga-icon-tile"><x-raga-icon :name="$icon" /></span>
+                        <span>{{ $label }}</span>
+                        <strong>{{ $value === null ? '—' : round($value) }} @if ($value !== null)<small>{{ $unit }}</small>@endif</strong>
+                    </div>
+                @endforeach
+            </section>
+
             <div class="rounded border border-telemetry-line bg-telemetry-well px-4 py-3 text-xs font-semibold text-telemetry-slate">
                 ℹ️ Perbandingan "vs baseline" di halaman ini adalah {{ strtolower($disclaimer) }}
             </div>

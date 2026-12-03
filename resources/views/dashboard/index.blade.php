@@ -41,21 +41,25 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <div class="mx-auto max-w-7xl">
-            <p class="text-xs font-semibold text-emerald-800">{{ now()->translatedFormat('l, d F Y') }}</p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-telemetry-ink">{{ $greeting }}, {{ $firstName }}</h1>
-            <p class="mt-1 text-sm text-telemetry-slate">Kenali tubuhmu. Latihan lebih cerdas.</p>
+        <div class="raga-greeting">
+            <div>
+                <h1>{{ $greeting }}, {{ $firstName }}</h1>
+                <p>Ringkasan kondisi, progres, dan latihan hari ini.</p>
+            </div>
+            <time datetime="{{ today()->toDateString() }}">{{ today()->locale('id')->translatedFormat('D, d M Y') }}</time>
         </div>
     </x-slot>
 
     <div class="py-4 sm:py-6 pb-16">
-        <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
-            @include('dashboard.master-overview')
+        <div class="raga-dashboard space-y-4 px-4 sm:px-6 lg:px-8">
             @php
                 $check = app(\App\Services\Health\DailyCheckInService::class)->forDate($user, today());
                 $screen = (new \App\Services\Health\MedicalSafetyScreen)->assess($check?->safety_answers ?? []);
             @endphp
-            <section class="rounded-3xl border border-telemetry-line bg-white p-5">
+            @unless (in_array($screen['status'], ['urgent_assessment', 'clinical_review'], true))
+                @include('dashboard.master-overview')
+            @endunless
+            <section id="check-in-hari-ini" class="raga-panel scroll-mt-24">
                 <h2 class="text-lg font-bold">Check-in hari ini</h2>
                 @if ($screen['status'] === 'urgent_assessment')
                     <p role="alert" class="mt-2 font-semibold text-red-800">Hentikan latihan dan cari pertolongan medis segera.</p>
@@ -96,6 +100,9 @@
                     </form>
                 </details>
             </section>
+            @if (in_array($screen['status'], ['urgent_assessment', 'clinical_review'], true))
+                @include('dashboard.master-overview')
+            @endif
             <section class="rounded-3xl border border-telemetry-line bg-white p-5">
                 <h2 class="text-lg font-bold text-telemetry-ink">Latihan hari ini</h2>
                 <p class="mt-2 text-sm leading-relaxed text-telemetry-slate">Lihat jadwal latihanmu. Jika merasa sakit atau sangat lelah, jangan memaksakan sesi berat.</p>

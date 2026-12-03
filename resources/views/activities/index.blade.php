@@ -7,6 +7,15 @@
     <div class="py-4 sm:py-6 pb-16">
         <div class="px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-6">
 
+            {{-- Summary --}}
+            <div class="raga-activity-summary grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <x-metric-tile icon="📋" label="Activities" :value="$summary['count']" />
+                <x-metric-tile icon="📏" label="Distance" :value="number_format($summary['total_distance_meters'] / 1000, 1)" unit="km" />
+                @php $sMin = intdiv($summary['total_duration_seconds'], 60); @endphp
+                <x-metric-tile icon="⏱️" label="Duration" :value="intdiv($sMin, 60).'h '.($sMin % 60).'m'" />
+                <x-metric-tile icon="🔥" label="Calories" :value="number_format($summary['total_calories'])" />
+            </div>
+
             {{-- Filter bar --}}
             <x-card class="!p-4">
                 <form method="GET" action="{{ route('activities') }}" class="flex flex-wrap items-end gap-3">
@@ -60,15 +69,6 @@
                     </div>
                 </form>
             </x-card>
-
-            {{-- Summary --}}
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <x-metric-tile icon="📋" label="Activities" :value="$summary['count']" />
-                <x-metric-tile icon="📏" label="Distance" :value="number_format($summary['total_distance_meters'] / 1000, 1)" unit="km" />
-                @php $sMin = intdiv($summary['total_duration_seconds'], 60); @endphp
-                <x-metric-tile icon="⏱️" label="Duration" :value="intdiv($sMin, 60).'h '.($sMin % 60).'m'" />
-                <x-metric-tile icon="🔥" label="Calories" :value="number_format($summary['total_calories'])" />
-            </div>
 
             {{-- List --}}
             <x-card class="!p-0 divide-y divide-telemetry-line overflow-hidden">

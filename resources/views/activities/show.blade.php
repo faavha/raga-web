@@ -19,6 +19,12 @@
                 $isOwner = $viewer->id === $workout->user_id;
             @endphp
 
+            @if (count($routePoints) > 1)
+                <x-card class="!p-2">
+                    <x-route-map :points="$routePoints" />
+                </x-card>
+            @endif
+
             <div class="flex items-center gap-4 rounded-3xl border border-telemetry-line bg-gradient-to-br from-white to-[#eff6e7] p-5">
                 <span class="flex h-14 w-14 shrink-0 rounded-2xl items-center justify-center border border-telemetry-line bg-telemetry-well text-2xl">{{ $icon }}</span>
                 <div>
@@ -30,6 +36,13 @@
             </div>
 
             {{-- Aksi sosial: kudos, jumlah komentar, dan visibilitas (pemilik saja). --}}
+            @if ($elevationProfile['available'])
+                    <x-card>
+                        <x-section-heading title="Profil Elevasi // Kemiringan" :hint="$elevationProfile['total_distance_km'].' km'" />
+                        <x-elevation-band-chart :profile="$elevationProfile" />
+                    </x-card>
+            @endif
+
             <x-card class="!p-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -168,12 +181,6 @@
                 </x-card>
             @endif
 
-            @if (count($routePoints) > 1)
-                <x-card class="!p-2">
-                    <x-route-map :points="$routePoints" />
-                </x-card>
-            @endif
-
             @php $streamCharts = collect($charts)->except('elevation'); @endphp
 
             @if ($streamCharts->every(fn ($c) => empty($c['points'])) && ! $elevationProfile['available'])
@@ -195,12 +202,7 @@
                     @endif
                 @endforeach
 
-                @if ($elevationProfile['available'])
-                    <x-card>
-                        <x-section-heading title="Profil Elevasi // Kemiringan" :hint="$elevationProfile['total_distance_km'].' km'" />
-                        <x-elevation-band-chart :profile="$elevationProfile" />
-                    </x-card>
-                @endif
+
             @endif
 
             {{-- Split per kilometer --}}

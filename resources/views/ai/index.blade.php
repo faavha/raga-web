@@ -1,13 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
-        <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">{{ __('AI Coach') }}</h1>
+        <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">RAGA Coach</h1>
         <p class="mt-1 text-sm font-medium text-telemetry-slate">Tanya apa saja soal kondisi, latihan, dan recovery kamu.</p>
     </x-slot>
 
     <div class="py-4 sm:py-6 pb-16">
         <div class="px-4 sm:px-6 lg:px-8">
             @if (! $configured)
-                <x-card class="text-center py-16">
+                <x-card class="raga-coach-empty text-center py-16">
                     <p class="telemetry-value text-xl text-telemetry-ink">AI Coach belum diatur</p>
                     <p class="mt-2 text-telemetry-slate">Masukkan API key kamu sendiri (Claude atau Gemini) untuk mulai chat.</p>
                     <a href="{{ route('settings.ai.show') }}" class="mt-5 inline-flex items-center justify-center min-h-11 sm:min-h-0 rounded bg-telemetry-ember px-6 py-2.5 font-display text-[11px] font-bold uppercase tracking-[0.08em] text-white transition-colors hover:bg-telemetry-ember-dark">
@@ -18,7 +18,7 @@
                 <div
                     x-data="aiChat({
                         conversationId: {{ $conversation?->id ?? 'null' }},
-                        initialMessages: {{ $messages->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->values()->toJson() }},
+                        initialMessages: @js($messages->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->values()),
                     })"
                     class="grid grid-cols-1 xl:grid-cols-[240px_minmax(0,1fr)] gap-4 items-start"
                 >
@@ -46,6 +46,7 @@
 
                     {{-- Chat --}}
                     <x-card class="!p-0 flex flex-col min-h-[420px] h-[65dvh]">
+                        <div class="raga-chat-header"><x-application-logo /> <span>Coach AI</span></div>
                         <div class="flex-1 overflow-y-auto p-5 space-y-5" x-ref="scrollArea">
                             <template x-if="messages.length === 0">
                                 <div class="h-full flex flex-col items-center justify-center text-center text-telemetry-slate gap-3">

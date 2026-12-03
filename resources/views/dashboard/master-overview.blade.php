@@ -21,62 +21,72 @@
         ['Body Battery (net)', $charged !== null && $drained !== null ? $charged-$drained : null, 'pts'],
     ];
 @endphp
-<section aria-label="Kondisi hari ini" class="grid gap-4 lg:grid-cols-2">
-    <div class="relative isolate overflow-hidden rounded-3xl bg-[#123b2b] p-5 text-white shadow-sm sm:p-6">
-        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-[#426c59] via-[#123b2b] to-[#0b251b]"></div>
-        <div class="flex items-center justify-between gap-2">
-            <h2 class="text-base font-bold">Kondisi hari ini</h2>
-            <a href="{{ route('settings') }}" class="inline-flex min-h-11 items-center text-xs text-white underline">Sinkronisasi</a>
+@php
+    $daysFor = fn ($count) => collect(range($count - 1, 0))->map(fn ($offset) => today()->subDays($offset));
+    $loadDates = $daysFor(7);
+    $loadRows = $user->workouts()->whereBetween('start_date', [$loadDates->first(), today()->endOfDay()])
+        ->whereNotNull('training_load')->get(['start_date', 'training_load'])->groupBy(fn ($row) => $row->start_date->toDateString());
+    $loadSeries = $loadDates->map(function ($date) use ($loadRows) {
+        $rows = $loadRows->get($date->toDateString(), collect());
+        return ['label' => $date->locale('id')->translatedFormat('D'), 'value' => $rows->isEmpty() ? null : round($rows->sum('training_load'), 1)];
+    })->all();
+    $recoveryDates = $daysFor(14);
+    $recoveryRows = $user->recoveryScores()->whereBetween('date', [$recoveryDates->first()->toDateString(), today()->toDateString()])
+        ->get(['date', 'interpretable_score'])->keyBy(fn ($row) => $row->date->toDateString());
+    $recoverySeries = $recoveryDates->map(fn ($date) => [
+        'label' => $date->format('d/m'),
+        'value' => $recoveryRows->get($date->toDateString())?->interpretable_score,
+    ])->all();
+    $metricIcons = ['pulse', 'heart', 'sleep', 'battery'];
+@endphp
+<section class="raga-overview" aria-label="Ringkasan hari ini">
+    <article class="raga-panel raga-readiness">
+        <h2>Kondisi hari ini</h2>
+        <x-raga-gauge :score="$score" label="Readiness" />
+        <div class="raga-readiness-copy">
+            <p class="raga-pill">{{ $score === null ? 'Data belum cukup' : 'Skor eksperimental' }}</p>
+            <p>Gunakan bersama check-in dan kondisi tubuh.</p>
+            <a href="{{ route('recovery') }}">Detail pemulihan →</a>
         </div>
-        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3">
-            <div class="relative mx-auto aspect-square w-full max-w-[164px]">
-                <svg viewBox="0 0 120 120" class="h-full w-full" aria-hidden="true">
-                    <defs><linearGradient id="raga-readiness-gradient" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#25834a"/><stop offset="1" stop-color="#b7e52d"/></linearGradient></defs>
-                    <circle cx="60" cy="60" r="51" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="10"/>
-                    @if ($score !== null)
-                        <circle cx="60" cy="60" r="51" fill="none" stroke="url(#raga-readiness-gradient)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ $score }} 100" transform="rotate(-90 60 60)"/>
-                    @endif
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center">
-                    <span class="text-xs">Readiness</span>
-                    <span class="text-4xl font-bold tabular-nums">{{ $score ?? '—' }}</span>
-                    <span class="text-xs">/100</span>
+    </article>
+    <article class="raga-panel raga-metrics">
+        <h2>Kondisi Utama</h2>
+        <dl>
+            @foreach ($metrics as [$label, $value, $unit])
+                <div>
+                    <x-raga-icon :name="$metricIcons[$loop->index]" />
+                    <dt>{{ $label }}</dt>
+                    <dd>{{ $value ?? '—' }} @if ($value !== null && $unit !== '')<small>{{ $unit }}</small>@endif</dd>
                 </div>
-            </div>
-            <dl class="space-y-3">
-                @foreach ($metrics as [$label,$value,$unit])
-                    <div class="flex flex-wrap items-baseline justify-between gap-x-2">
-                        <dt class="text-xs text-emerald-100">{{ $label }}</dt>
-                        <dd class="text-sm font-bold tabular-nums">{{ $value ?? '—' }} @if ($value !== null)<span class="text-[11px] font-normal">{{ $unit }}</span>@endif</dd>
-                    </div>
-                @endforeach
-            </dl>
+            @endforeach
+        </dl>
+    </article>
+    <article class="raga-panel raga-race">
+        <h2>Target Race</h2>
+        @if ($race)
+            <a class="raga-race-banner" href="{{ route('training') }}#target-race">
+                <span><strong>{{ $race->name }}</strong><small>{{ number_format($race->distance_km, 1) }} km · {{ $race->race_date->locale('id')->translatedFormat('d M Y') }}</small></span>
+                <span class="raga-pill">{{ $days > 0 ? $days.' hari lagi' : ($days === 0 ? 'Hari race' : 'Tanggal race telah lewat') }}</span>
+            </a>
+        @else
+            <p class="mt-3 text-sm text-telemetry-slate">Belum ada target race.</p>
+        @endif
+        <a class="raga-detail-link" href="{{ route('training') }}#target-race">Lihat Program &amp; Race →</a>
+    </article>
+    <article class="raga-panel raga-advice">
+        <h2>Arahan Latihan Hari Ini</h2>
+        <div>
+            <span class="raga-icon-tile"><x-raga-icon name="run" /></span>
+            <p><strong>Tinjau pemulihan</strong><small>Lengkapi check-in sebelum menentukan intensitas latihan.</small></p>
+            <a href="#check-in-hari-ini">Lihat detail</a>
         </div>
-        <p class="mt-3 text-xs text-emerald-100">Skor eksperimental, bukan izin medis. — berarti data belum tersedia.</p>
-        <a href="{{ route('recovery') }}" class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#d5f28a]">Detail pemulihan →</a>
-        <p class="text-xs text-emerald-100">Sinkronisasi: {{ $garmin?->last_synced_at?->diffForHumans() ?? 'belum tercatat' }}</p>
-    </div>
-    <div class="flex min-w-0 flex-col gap-4">
-        <article class="rounded-3xl border border-telemetry-line bg-white p-5 shadow-sm">
-            <h2 class="text-sm font-bold text-telemetry-ink">Target Race</h2>
-            @if ($race)
-                <div class="relative isolate mt-3 overflow-hidden rounded-2xl bg-[#123b2b] p-4 text-white">
-                    <img src="{{ asset('images/raga-mountain-dawn.webp') }}" alt="" width="960" height="540"
-                        class="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[center_40%] opacity-40">
-                    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#0b251b] to-transparent"></div>
-                    <p class="text-lg font-bold break-words">{{ $race->name }}</p>
-                    <p class="mt-1 text-sm">{{ number_format($race->distance_km,1) }} km · {{ $race->race_date->translatedFormat('d M Y') }}</p>
-                    <span class="mt-3 inline-block rounded-full bg-[#b7e52d] px-3 py-1 text-xs font-bold text-[#10271e]">{{ $days > 0 ? $days.' hari lagi' : ($days === 0 ? 'Hari race' : 'Tanggal race telah lewat') }}</span>
-                </div>
-            @else
-                <p class="mt-3 text-sm text-telemetry-slate">Belum ada target race.</p>
-            @endif
-            <a href="{{ route('training') }}" class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-900">Lihat Program &amp; Race →</a>
-        </article>
-        <article class="rounded-3xl border border-telemetry-line bg-white p-5 shadow-sm">
-            <h2 class="text-sm font-bold">Arahan hari ini</h2>
-            <p class="mt-2 text-lg font-bold text-telemetry-ink">Tinjau pemulihan</p>
-            <p class="mt-1 text-sm text-telemetry-slate">Lengkapi check-in sebelum menentukan intensitas latihan.</p>
-        </article>
-    </div>
+    </article>
+    <article class="raga-panel raga-load">
+        <h2>Training Load (7 Hari)</h2>
+        <x-raga-load-bars :series="$loadSeries" />
+    </article>
+    <article class="raga-panel raga-recovery">
+        <h2>Recovery Trend (14 Hari)</h2>
+        <x-telemetry-peaks-chart :series="$recoverySeries" caption="Skor pemulihan yang dapat diinterpretasikan. — berarti data belum tersedia." />
+    </article>
 </section>
