@@ -61,7 +61,7 @@ class AiContextBuilder
             ->min($now->copy()->addDay()->startOfDay());
 
         return Cache::remember(
-            'ai-context:user:'.$user->id,
+            'ai-context:v03:user:'.$user->id,
             $expiresAt,
             fn () => $this->build($user),
         );
@@ -83,6 +83,8 @@ class AiContextBuilder
             'user_name' => $user->name,
             'garmin_connected' => $user->garminConnection()->exists(),
             'today' => $this->todaySnapshot->forUser($user),
+            'athlete_state' => app(\App\Services\Health\AthleteStateService::class)->forDate($user, $today),
+            'interpretation_limits' => 'Subjective review rules are experimental; missing data is unknown, not rest. Scores do not establish medical clearance or predict injury. Never prescribe an automatic workout from these flags.',
             'recent_insights' => $this->insights->generate($user),
             'recovery' => [
                 'score' => $recoveryScore,
@@ -91,6 +93,7 @@ class AiContextBuilder
                 'readiness_breakdown' => $readinessScore === null ? null : $recovery['readiness']['breakdown'],
                 'history_14d' => $user->recoveryScores()
                     ->whereDate('date', '>=', $recoverySince)
+                    ->whereDate('date', '<=', $today)
                     ->whereNotNull('interpretable_score')
                     ->orderBy('date')
                     ->get(['date', 'interpretable_score'])
@@ -122,6 +125,7 @@ class AiContextBuilder
                 return [$metric => [
                     'label' => $this->metricSeries->meta($metric)['label'] ?? $metric,
                     'latest_value' => $latest['value'] ?? null,
+                    'latest_date' => $latest['date'] ?? null,
                     'personal_baseline' => $this->baseline->compute($user, $metric),
                 ]];
             })->all(),
