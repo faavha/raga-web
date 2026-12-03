@@ -24,7 +24,20 @@ class AiContextBuilderTest extends TestCase
         $second = $builder->buildFor($user);
 
         $this->assertSame($first, $second);
-        $this->assertTrue(Cache::has('ai-context:user:'.$user->id));
+        $this->assertTrue(Cache::has('ai-context:v03:user:'.$user->id));
+    }
+
+    public function test_check_in_evidence_is_fresh_even_when_context_is_cached(): void
+    {
+        $user = User::factory()->create();
+        $builder = app(AiContextBuilder::class);
+        $this->assertSame('unknown', $builder->buildFor($user)['athlete_state']['subjective']['status']);
+        app(\App\Services\Health\DailyCheckInService::class)->save($user, [
+            'date' => today()->toDateString(), 'sleep_quality' => 2, 'energy' => 2,
+            'soreness' => 4, 'mood' => 3, 'motivation' => 3,
+        ]);
+        $this->assertSame('concern', $builder->buildFor($user)['athlete_state']['subjective']['status']);
+        $this->assertSame('check_in_required', $builder->buildFor($user)['athlete_state']['readiness_review']['status']);
     }
 
     public function test_daily_context_expires_at_midnight(): void
