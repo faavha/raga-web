@@ -20,7 +20,7 @@
                         conversationId: {{ $conversation?->id ?? 'null' }},
                         initialMessages: {{ $messages->map(fn ($m) => ['role' => $m->role, 'content' => $m->content])->values()->toJson() }},
                     })"
-                    class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 items-start"
+                    class="grid grid-cols-1 xl:grid-cols-[240px_minmax(0,1fr)] gap-4 items-start"
                 >
                     {{-- Conversation list --}}
                     <x-card class="!p-3 lg:sticky lg:top-20">
@@ -45,11 +45,11 @@
                     </x-card>
 
                     {{-- Chat --}}
-                    <x-card class="!p-0 flex flex-col h-[75vh]">
+                    <x-card class="!p-0 flex flex-col min-h-[420px] h-[65dvh]">
                         <div class="flex-1 overflow-y-auto p-5 space-y-5" x-ref="scrollArea">
                             <template x-if="messages.length === 0">
                                 <div class="h-full flex flex-col items-center justify-center text-center text-telemetry-slate gap-3">
-                                    <span class="text-4xl">💬</span>
+                                    <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#b7e52d] font-bold text-[#123b2b]">AI</span>
                                     <p class="max-w-xs text-sm">Coba tanya: "bagaimana kondisi saya hari ini?" atau "apakah saya harus latihan berat hari ini?"</p>
                                 </div>
                             </template>
@@ -57,7 +57,7 @@
                             <template x-for="(m, i) in messages" :key="i">
                                 <div :class="m.role === 'user' ? 'flex justify-end' : 'flex justify-start'">
                                     <template x-if="m.role === 'user'">
-                                        <div class="max-w-[80%] rounded rounded-br-sm bg-telemetry-ink text-white px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap" x-text="m.content"></div>
+                                        <div class="max-w-[80%] rounded-2xl rounded-br-sm bg-[#123b2b] text-white px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap" x-text="m.content"></div>
                                     </template>
                                     <template x-if="m.role !== 'user'">
                                         <div class="ai-message max-w-[85%] rounded rounded-bl-sm border border-telemetry-line bg-telemetry-well text-telemetry-ink px-4 py-3 text-sm" x-html="renderMarkdown(m.content)"></div>
