@@ -24,12 +24,14 @@ class NavigationTest extends TestCase
         $response->assertOk();
 
         // Sidebar lama harus benar-benar hilang, bukan disembunyikan CSS.
-        $response->assertDontSee('</aside>', false);
+        $response->assertSee('aria-label="Navigasi desktop"', false);
+        $response->assertSee('aria-current="page"', false);
+        $response->assertSee('lg:pl-60', false);
         $response->assertDontSee('sidebarOpen', false);
 
         // Shell baru + strip sekunder.
         $response->assertSee('mobileOpen', false);
-        $response->assertSee('Detail analisis');
+        $response->assertSee('Navigasi utama');
 
         // Modul inti tetap terjangkau.
         foreach ([
