@@ -8,7 +8,7 @@
         <title>{{ config('app.name', 'RAGA') }}</title>
 
         <!-- PWA Meta & Icons -->
-        <meta name="theme-color" content="#F8F9FA">
+        <meta name="theme-color" content="#F8F7F2">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
         <meta name="apple-mobile-web-app-title" content="RAGA">
@@ -23,15 +23,11 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-        <!-- Registrasi service worker + tombol "Pasang aplikasi".
-             (Tag manifest/theme-color/ikon sudah ditulis di <head> di atas.) -->
-        @include('partials.pwa')
-
         <!-- Meta tambahan per halaman (mis. manifest PWA & theme-color). -->
         @stack('head')
     </head>
     <body class="font-sans antialiased">
-        <div class="min-h-screen bg-telemetry-canvas">
+        <div class="min-h-screen bg-telemetry-canvas lg:pl-60">
             @include('layouts.navigation')
 
             <!-- Main column -->
@@ -46,7 +42,7 @@
                 @endisset
 
                 <!-- Page Content -->
-                <main class="pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+                <main id="main-content" class="min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
                     {{ $slot }}
                 </main>
             </div>

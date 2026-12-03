@@ -34,9 +34,9 @@
                                 <span class="flex h-9 w-9 items-center justify-center rounded border border-telemetry-line bg-telemetry-well text-base">{{ $card['icon'] }}</span>
                                 <p class="text-sm font-bold text-telemetry-slate">{{ $card['title'] }}</p>
                             </div>
-                            <span class="rounded px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] {{ $categoryClasses }}">{{ $category->label() }}</span>
+                            <span class="rounded px-2 py-1 text-[10px] font-bold uppercase tracking-[0.08em] {{ $categoryClasses }}">{{ $model->interpretable_score === null ? 'Data belum cukup' : 'Eksperimental' }}</span>
                         </div>
-                        <p class="mt-4 telemetry-value text-6xl">{{ $model->score }}</p>
+                        <div class="mt-4 flex items-center gap-4"><svg viewBox="0 0 100 100" class="h-24 w-24 shrink-0" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#dde5d9" stroke-width="9"/>@if($model->interpretable_score !== null)<circle cx="50" cy="50" r="42" fill="none" stroke="#23704b" stroke-width="9" pathLength="100" stroke-dasharray="{{ $model->interpretable_score }} 100" stroke-linecap="round" transform="rotate(-90 50 50)"/>@endif</svg><p class="telemetry-value text-5xl">{{ $model->interpretable_score ?? '—' }}<span class="text-sm"> /100</span></p></div>
 
                         <div class="mt-5 pt-4 border-t border-telemetry-line space-y-2">
                             @foreach ($card['data']['breakdown'] as $factor)

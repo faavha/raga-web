@@ -13,13 +13,13 @@
                 $current = $performance['volume']['current'];
                 $previous = $performance['volume']['previous'];
             @endphp
-            <x-card>
+            <x-card class="border-emerald-200 bg-gradient-to-br from-white to-[#eff6e7]">
                 <p class="telemetry-label">Garmin · 28 hari terakhir hingga kemarin</p>
                 <h2 class="mt-2 text-xl font-bold text-telemetry-ink">Konsistensi latihan</h2>
                 <p class="mt-2 text-3xl font-bold text-telemetry-ink">{{ $current['activity_count'] }} <span class="text-base font-medium">aktivitas tercatat</span></p>
                 <p class="mt-1 text-sm text-telemetry-slate">{{ $current['observed_active_days'] }} hari aktif tercatat · periode sebelumnya {{ $previous['activity_count'] }} aktivitas.</p>
                 <p class="mt-3 text-xs text-telemetry-slate">Cakupan sinkronisasi belum diketahui. Volume latihan bukan ukuran langsung kebugaran.</p>
-                <div class="mt-4 grid grid-cols-2 gap-3">
+                <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
                     @foreach ([
                         ['Jarak', 'distance_meters', 'distance_sample_count', 1000, 'km'],
                         ['Elevasi naik', 'elevation_gain_meters', 'elevation_gain_sample_count', 1, 'm'],

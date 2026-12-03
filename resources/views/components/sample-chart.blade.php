@@ -23,16 +23,14 @@
             <path :d="areaPath" fill="{{ $color }}" fill-opacity="0.1" stroke="none"></path>
             <path :d="linePath" fill="none" stroke="{{ $color }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
 
-            <template x-if="hoverIndex !== null">
-                <g>
-                    <line :x1="hoverPoint.x" :x2="hoverPoint.x" :y1="padTop" :y2="height - padBottom" stroke="currentColor" class="text-telemetry-line-strong" stroke-width="1"></line>
-                    <circle :cx="hoverPoint.x" :cy="hoverPoint.y" r="5" fill="{{ $color }}" stroke="white" stroke-width="2"></circle>
-                </g>
-            </template>
+            <g x-show="hoverPoint">
+                <line :x1="hoverPoint?.x" :x2="hoverPoint?.x" :y1="padTop" :y2="height - padBottom" stroke="currentColor" class="text-telemetry-line-strong" stroke-width="1"></line>
+                <circle :cx="hoverPoint?.x" :cy="hoverPoint?.y" r="5" fill="{{ $color }}" stroke="white" stroke-width="2"></circle>
+            </g>
         </svg>
 
         <div
-            x-show="hoverIndex !== null"
+            x-show="hoverPoint"
             x-cloak
             class="pointer-events-none absolute top-0 -translate-x-1/2 rounded bg-telemetry-steel px-3 py-1.5 font-display text-xs font-semibold tabular-nums text-white shadow-overlay whitespace-nowrap"
             :style="`left: ${hoverPercent}%`"

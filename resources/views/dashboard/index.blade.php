@@ -41,7 +41,7 @@
 
 <x-app-layout>
     <x-slot name="header">
-        <div class="mx-auto max-w-5xl">
+        <div class="mx-auto max-w-7xl">
             <p class="text-xs font-semibold text-emerald-800">{{ now()->translatedFormat('l, d F Y') }}</p>
             <h1 class="mt-1 text-2xl font-bold tracking-tight text-telemetry-ink">{{ $greeting }}, {{ $firstName }}</h1>
             <p class="mt-1 text-sm text-telemetry-slate">Kenali tubuhmu. Latihan lebih cerdas.</p>
@@ -49,17 +49,8 @@
     </x-slot>
 
     <div class="py-4 sm:py-6 pb-16">
-        <div class="mx-auto max-w-5xl space-y-4 px-4 sm:px-6 lg:px-8">
-            <section class="rounded-3xl border border-emerald-100 bg-[#f1f6e8] p-5">
-                <div class="flex items-center justify-between gap-3">
-                    <h2 class="text-lg font-bold text-emerald-950">Kondisi hari ini</h2>
-                    <a href="{{ route('settings') }}" class="inline-flex min-h-11 items-center text-xs font-semibold text-emerald-900">Garmin &amp; sinkronisasi</a>
-                </div>
-                <p class="text-xs text-telemetry-slate">Sinkronisasi terakhir: {{ $garmin?->last_synced_at?->diffForHumans() ?? 'belum tercatat' }}</p>
-                <p class="mt-4 text-lg font-semibold text-emerald-950">Tinjau pemulihan sebelum menentukan intensitas</p>
-                <p class="mt-2 text-sm leading-relaxed text-telemetry-slate">Perhatikan kualitas tidur, energi dan rasa lelah. Data Garmin membantu evaluasi, tetapi belum cukup untuk memastikan kesiapan latihan secara otomatis.</p>
-                <a href="{{ route('recovery') }}" class="mt-3 inline-flex min-h-11 items-center font-semibold text-sm text-emerald-900">Lihat detail pemulihan →</a>
-            </section>
+        <div class="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
+            @include('dashboard.master-overview')
             @php
                 $check = app(\App\Services\Health\DailyCheckInService::class)->forDate($user, today());
                 $screen = (new \App\Services\Health\MedicalSafetyScreen)->assess($check?->safety_answers ?? []);
@@ -77,7 +68,7 @@
                 @endif
                 @if (session('status')) <p class="mt-2 text-sm">{{ session('status') }}</p> @endif
                 @if ($errors->any()) <p role="alert" class="text-red-800">{{ $errors->first() }}</p> @endif
-                <details class="mt-3" @if (!$check || $errors->any()) open @endif>
+                <details class="mt-3" @if ($errors->any()) open @endif>
                     <summary class="cursor-pointer py-2 font-semibold">Isi atau perbarui check-in</summary>
                     <form method="POST" action="{{ route('training.check-in') }}" class="space-y-3">
                         @csrf

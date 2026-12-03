@@ -13,7 +13,7 @@
             <x-card>
                 <p class="telemetry-label">Target race utama</p>
                 @if ($race)
-                    <h2 class="mt-2 text-xl font-bold text-telemetry-ink">{{ $race->name }}</h2>
+                    <h2 class="mt-3 rounded-2xl bg-gradient-to-br from-[#315c48] to-[#123b2b] p-5 text-2xl font-bold text-white">{{ $race->name }}</h2>
                     <p class="mt-1 text-sm text-telemetry-slate">{{ $race->distance_km }} km · {{ $race->race_date->translatedFormat('d M Y') }}</p>
                     <p class="mt-3 text-lg font-semibold text-telemetry-ink">{{ $race->race_date->isPast() && !$race->race_date->isToday() ? 'Tanggal race telah lewat' : 'H-' . (int) today()->diffInDays($race->race_date) }}</p>
                     <p class="text-sm text-telemetry-slate">Target: {{ $race->target_minutes ?? '—' }} menit · COT: {{ $race->cutoff_minutes ?? '—' }} menit</p>
