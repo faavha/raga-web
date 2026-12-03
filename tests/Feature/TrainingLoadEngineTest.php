@@ -32,8 +32,9 @@ class TrainingLoadEngineTest extends TestCase
 
         $this->assertGreaterThanOrEqual(0.0, $result->acute_load);
         $this->assertGreaterThanOrEqual(0.0, $result->chronic_load);
-        $this->assertNotNull($result->acute_chronic_ratio);
-        $this->assertContains($result->risk_level, ['undertraining', 'optimal', 'caution', 'high_risk']);
+        $this->assertNull($result->acute_chronic_ratio);
+        $this->assertNull($result->monotony);
+        $this->assertSame('insufficient_data', $result->risk_level);
     }
 
     public function test_engine_is_idempotent_for_the_same_date(): void
