@@ -7,6 +7,7 @@ use App\Models\SleepSession;
 use App\Models\User;
 use App\Models\VitalMeasurement;
 use App\Models\Workout;
+use App\Services\Recovery\RecoveryEngine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -24,6 +25,27 @@ class DashboardTest extends TestCase
         $response->assertOk();
         $response->assertSee('Belum ada aktivitas tercatat.');
         $response->assertSee('Belum cukup data untuk insight');
+    }
+
+    public function test_dashboard_only_uses_interpretable_scores(): void
+    {
+        $user = User::factory()->create();
+        $result = app(RecoveryEngine::class)->calculateAndStoreForDate($user, today());
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('scores', fn (array $scores) =>
+                $scores['recovery'] === null && $scores['readiness'] === null
+            );
+
+        $result['recovery']['model']->update(['interpretable_score' => 73]);
+        $result['readiness']['model']->update(['interpretable_score' => 68]);
+
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('scores', fn (array $scores) =>
+                $scores['recovery'] === 73 && $scores['readiness'] === 68
+            );
     }
 
     public function test_dashboard_loads_with_full_garmin_data(): void
