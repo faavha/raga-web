@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Ai\AiContextBuilder;
 use App\Services\Recovery\RecoveryEngine;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -24,6 +25,21 @@ class AiContextBuilderTest extends TestCase
 
         $this->assertSame($first, $second);
         $this->assertTrue(Cache::has('ai-context:user:'.$user->id));
+    }
+
+    public function test_daily_context_expires_at_midnight(): void
+    {
+        $user = User::factory()->create();
+        $builder = app(AiContextBuilder::class);
+        $beforeMidnight = Carbon::create(2026, 12, 3, 23, 59, 45);
+
+        $this->travelTo($beforeMidnight, function () use ($builder, $user) {
+            $this->assertSame('2026-12-03', $builder->buildFor($user)['as_of_date']);
+        });
+
+        $this->travelTo($beforeMidnight->copy()->addSeconds(20), function () use ($builder, $user) {
+            $this->assertSame('2026-12-04', $builder->buildFor($user)['as_of_date']);
+        });
     }
 
     public function test_context_excludes_scores_and_breakdowns_with_insufficient_data(): void
