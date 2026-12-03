@@ -44,6 +44,7 @@ class AiCoachModeTest extends TestCase
     {
         $user = User::factory()->create();
         $user->aiSetting()->create(['provider' => 'gemini', 'api_key' => 'AIza-test', 'mode' => 'pro', 'model' => null]);
+        $this->completeScreen($user);
         $conversation = $user->aiConversations()->create(['title' => 'test']);
 
         Http::fake([
@@ -67,6 +68,7 @@ class AiCoachModeTest extends TestCase
     {
         $user = User::factory()->create();
         $user->aiSetting()->create(['provider' => 'gemini', 'api_key' => 'AIza-test', 'mode' => 'standard', 'model' => null]);
+        $this->completeScreen($user);
         $conversation = $user->aiConversations()->create(['title' => 'test']);
 
         Http::fake([
@@ -83,5 +85,29 @@ class AiCoachModeTest extends TestCase
                 && str_contains($request['system_instruction']['parts']['text'], 'RAGA Coach')
                 && ! str_contains($request['system_instruction']['parts']['text'], 'RAGA Pro Coach');
         });
+    }
+    private function completeScreen(User $user, array $overrides = []): void
+    {
+        $answers = array_fill_keys(['chest_pain_now', 'severe_breathlessness_now', 'fainting_during_exercise', 'new_neurological_symptoms', 'fever', 'acute_illness', 'new_exertional_chest_pain', 'unexplained_dizziness', 'injury_limiting_movement'], false);
+        app(\App\Services\Health\DailyCheckInService::class)->save($user, [
+            'date' => today()->toDateString(), 'sleep_quality' => 4, 'energy' => 4,
+            'soreness' => 1, 'mood' => 4, 'motivation' => 4,
+            'safety_answers' => array_replace($answers, $overrides),
+        ]);
+    }
+
+    public function test_missing_and_urgent_screen_block_provider_in_both_modes(): void
+    {
+        Http::fake();
+        foreach (['standard', 'pro'] as $mode) {
+            $user = User::factory()->create();
+            $user->aiSetting()->create(['provider' => 'gemini', 'api_key' => 'test', 'mode' => $mode]);
+            $conversation = $user->aiConversations()->create(['title' => 'safety']);
+            $coach = app(AiCoachService::class);
+            $this->assertStringContainsString('Lengkapi screening', $coach->reply($user, $conversation, 'Can I train?'));
+            $this->completeScreen($user, ['chest_pain_now' => true]);
+            $this->assertStringContainsString('pertolongan medis segera', $coach->reply($user, $conversation, 'Can I race?'));
+        }
+        Http::assertNothingSent();
     }
 }
