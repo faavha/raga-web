@@ -11,7 +11,7 @@ use Tests\TestCase;
 /**
  * Tema UI "Swiss Telemetry Sport" — mengunci agar tidak ada halaman yang
  * kembali memakai palet lama (gray/slate/raga/`dark:`) atau bentuk konsumer
- * (gradient, shadow-glow). Rounded cards are allowed in the mobile redesign.
+ * (shadow-glow). Rounded cards and gradients are allowed in RAGA 2.0.
  *
  * Keluhan dikumpulkan dulu supaya satu kali jalan memberi daftar lengkap
  * halaman yang masih menyimpang, bukan hanya yang pertama.
@@ -24,7 +24,6 @@ class TelemetryThemeTest extends TestCase
     private const LEGACY_TOKENS = [
         'dark:',
         'shadow-glow',
-        'bg-gradient-to',
         'bg-mesh',
         'text-gradient',
         'raga-accent',
