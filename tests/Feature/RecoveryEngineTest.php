@@ -81,6 +81,40 @@ class RecoveryEngineTest extends TestCase
         $this->assertNotNull($recovery->category());
     }
 
+    public function test_recovery_uses_previous_day_load_and_stress_without_mutating_date(): void
+    {
+        $user = User::factory()->create();
+        $date = Carbon::today();
+        foreach ([1 => 30, 0 => 90] as $offset => $value) {
+            $day = $date->copy()->subDays($offset);
+            $this->makeVital($user, 'stress_avg', $value, $day);
+            Workout::create([
+                'user_id' => $user->id,
+                'type' => 'running',
+                'start_date' => $day->copy()->setTime(7, 0),
+                'end_date' => $day->copy()->setTime(7, 30),
+                'training_load' => $value,
+                'source' => 'garmin',
+            ]);
+        }
+
+        $inputs = app(\App\Services\Recovery\RecoveryFactorGateway::class)->recoveryInputs($user, $date);
+        $this->assertEquals(30, $inputs['training_load']['value']);
+        $this->assertEquals(30, $inputs['stress']['value']);
+        $this->assertSame(Carbon::today()->toDateString(), $date->toDateString());
+    }
+
+    public function test_readiness_never_treats_body_battery_net_as_reserve(): void
+    {
+        $user = User::factory()->create();
+        $this->seedThirtyDaysOfVitals($user);
+        $inputs = app(\App\Services\Recovery\RecoveryFactorGateway::class)->readinessInputs($user, Carbon::today());
+        $this->assertNull($inputs['body_battery']['value']);
+        $this->assertSame(0, $inputs['body_battery']['sample_count']);
+        $result = app(RecoveryEngine::class)->calculateAndStoreForDate($user, Carbon::today());
+        $this->assertNull($result['readiness']['model']->body_battery_contribution);
+    }
+
     private function seedThirtyDaysOfVitals(User $user): void
     {
         for ($i = 0; $i < 30; $i++) {

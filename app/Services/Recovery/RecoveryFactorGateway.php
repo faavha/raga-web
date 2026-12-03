@@ -27,8 +27,9 @@ class RecoveryFactorGateway
             'sleep' => $this->factorInput($user, 'sleep', $date),
             'hrv' => $this->factorInput($user, 'hrv', $date),
             'resting_hr' => $this->factorInput($user, 'resting_hr', $date),
-            'stress' => $this->factorInput($user, 'stress', $date),
-            'training_load' => $this->factorInput($user, 'training_load', $date),
+            // Use the preceding calendar day, not an unfinished day of stress.
+            'stress' => $this->factorInput($user, 'stress', $date->copy()->subDay()),
+            'training_load' => $this->factorInput($user, 'training_load', $date->copy()->subDay()),
         ];
     }
 
@@ -36,7 +37,9 @@ class RecoveryFactorGateway
     public function readinessInputs(User $user, Carbon $date): array
     {
         return [
-            'body_battery' => $this->factorInput($user, 'body_battery_net', $date, baselineMetric: 'body_battery_net'),
+            // Charged minus drained is a daily flow, not a measured reserve.
+            // Leave this factor unavailable until a comparable reserve measurement exists.
+            'body_battery' => ['value' => null, 'baseline_mean' => null, 'baseline_stddev' => null, 'sample_count' => 0],
             // "Recent activity" = yesterday's training load, compared against the same training-load baseline.
             'recent_activity' => $this->factorInput($user, 'training_load', $date->copy()->subDay(), baselineMetric: 'training_load'),
             'hrv' => $this->factorInput($user, 'hrv', $date),

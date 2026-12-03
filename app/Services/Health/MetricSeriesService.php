@@ -80,12 +80,28 @@ class MetricSeriesService
     {
         return $user->vitalMeasurements()
             ->where('type', $type)
+            ->when(in_array($type, ['resting_heart_rate', 'hrv_overnight_avg', 'stress_avg'], true), fn ($query) => $query->where('source', 'garmin'))
             ->where('date', '>=', $since)
             ->orderBy('date')
             ->get()
-            ->map(fn ($v) => ['date' => $v->date->toDateString(), 'value' => (float) $v->value])
+            ->map(fn ($v) => ['date' => $v->date->toDateString(), 'value' => $this->validVitalValue($type, $v->value)])
+            ->filter(fn ($point) => $point['value'] !== null)
             ->values()
             ->all();
+    }
+
+    private function validVitalValue(string $type, mixed $value): ?float
+    {
+        if (! is_numeric($value) || ! is_finite((float) $value)) {
+            return null;
+        }
+
+        $value = (float) $value;
+        return match ($type) {
+            'resting_heart_rate', 'hrv_overnight_avg' => $value > 0 ? $value : null,
+            'stress_avg' => $value >= 0 && $value <= 100 ? $value : null,
+            default => $value,
+        };
     }
 
     private function bodyBatteryNetSeries(User $user, Carbon $since): array
@@ -141,6 +157,7 @@ class MetricSeriesService
     {
         return $user->sleepSessions()
             ->where('wake_time', '>=', $since)
+            ->where('source', 'garmin')
             ->whereColumn('wake_time', '>', 'bedtime')
             ->orderBy('wake_time')
             ->get()
