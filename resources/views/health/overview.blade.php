@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h1 class="telemetry-value text-2xl sm:text-3xl lg:text-5xl">
-            {{ __('Health') }}
+            Kesehatan
         </h1>
         <p class="mt-1 text-sm font-medium text-telemetry-slate">Ringkasan kondisi tubuh kamu dari data Garmin.</p>
     </x-slot>
@@ -31,7 +31,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         @foreach ($section['metrics'] as $key => $icon)
                             @php $data = $today[$key]; @endphp
-                            <x-card class="!p-4">
+                            <x-card class="!p-4 bg-gradient-to-br from-white to-[#eff6e7]">
                                 <p class="telemetry-label">{{ $icon }} {{ $data['meta']['label'] }}</p>
                                 <p class="mt-2 telemetry-value text-2xl">
                                     {{ $data['value'] !== null ? number_format($data['value'], $data['meta']['decimals']) : '--' }}
@@ -39,7 +39,7 @@
                                         <span class="text-sm font-semibold text-telemetry-slate">{{ $data['meta']['unit'] }}</span>
                                     @endif
                                 </p>
-                                @if ($data['baseline'])
+                                @if ($data['baseline'] && $data['baseline']['percent_diff'] !== null)
                                     @php $diff = $data['baseline']['percent_diff']; @endphp
                                     <p class="mt-1 text-[11px] font-semibold text-telemetry-slate">
                                         {{ $diff >= 0 ? '+' : '' }}{{ number_format($diff, 0) }}% vs baseline 30D
@@ -54,7 +54,7 @@
             @php $garminReadiness = $today['garmin_readiness']; @endphp
             <div>
                 <h3 class="mb-3 telemetry-label-lg text-telemetry-ink">Untuk Perbandingan</h3>
-                <x-card class="!p-4">
+                <x-card class="!p-4 bg-gradient-to-br from-white to-[#eff6e7]">
                     <p class="telemetry-label">🔵 {{ $garminReadiness['meta']['label'] }}</p>
                     <p class="mt-2 telemetry-value text-2xl">
                         {{ $garminReadiness['value'] !== null ? round($garminReadiness['value']) : '--' }}
