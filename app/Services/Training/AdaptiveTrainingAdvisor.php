@@ -24,6 +24,9 @@ class AdaptiveTrainingAdvisor
             ($state['health']['symptoms_reported'] ?? false) => 'symptoms',
             $check === null => 'check_in_required',
             ($check['energy'] ?? 0) <= 2 || ($check['sleep_quality'] ?? 0) <= 2 || ($check['soreness'] ?? 5) >= 4 => 'reduce',
+            ($state['readiness_review']['status'] ?? null) === 'medical_review' => 'symptoms',
+            ($state['readiness_review']['status'] ?? null) === 'check_in_required' => 'check_in_required',
+            ($state['readiness_review']['status'] ?? null) === 'review_recovery' => 'reduce',
             default => 'review_plan',
         };
         return ['days_to_race'=>$days,'phase'=>$phase,'status'=>$status,'automatic_workout'=>null,'safety_status'=>$safety];
