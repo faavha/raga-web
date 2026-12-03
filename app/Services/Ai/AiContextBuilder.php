@@ -56,9 +56,13 @@ class AiContextBuilder
     /** @return array<string, mixed> */
     public function buildFor(User $user): array
     {
+        $now = Carbon::now();
+        $expiresAt = $now->copy()->addSeconds(self::CONTEXT_TTL_SECONDS)
+            ->min($now->copy()->addDay()->startOfDay());
+
         return Cache::remember(
             'ai-context:user:'.$user->id,
-            self::CONTEXT_TTL_SECONDS,
+            $expiresAt,
             fn () => $this->build($user),
         );
     }
@@ -75,6 +79,7 @@ class AiContextBuilder
         $trainingStatus = $this->trainingStatus->calculateAndStoreForDate($user, $today);
 
         return [
+            'as_of_date' => $today->toDateString(),
             'user_name' => $user->name,
             'garmin_connected' => $user->garminConnection()->exists(),
             'today' => $this->todaySnapshot->forUser($user),
