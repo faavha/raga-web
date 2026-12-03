@@ -49,7 +49,7 @@ class DashboardController extends Controller
         $trainingLoad = $user->trainingLoads()->whereDate('date', $today)->first();
 
         $scores = [
-            'recovery' => $user->recoveryScores()->whereDate('date', $today)->first()?->score,
+            'recovery' => $user->recoveryScores()->whereDate('date', $today)->first()?->interpretable_score,
             'readiness' => $snapshot['readiness'],
             'consistency_percent' => $consistency['consistency_percent'],
             'consistency_streak' => $consistency['current_streak_days'],
