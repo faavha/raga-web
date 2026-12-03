@@ -19,8 +19,8 @@
                 $isOwner = $viewer->id === $workout->user_id;
             @endphp
 
-            <div class="flex items-center gap-4">
-                <span class="flex h-14 w-14 items-center justify-center border border-telemetry-line bg-telemetry-well text-2xl">{{ $icon }}</span>
+            <div class="flex items-center gap-4 rounded-3xl border border-telemetry-line bg-gradient-to-br from-white to-[#eff6e7] p-5">
+                <span class="flex h-14 w-14 shrink-0 rounded-2xl items-center justify-center border border-telemetry-line bg-telemetry-well text-2xl">{{ $icon }}</span>
                 <div>
                     <h1 class="telemetry-value text-2xl">{{ $workout->name ?: ucwords(str_replace('_', ' ', $workout->type)) }}</h1>
                     <p class="mt-0.5 telemetry-label">
