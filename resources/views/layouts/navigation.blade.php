@@ -54,11 +54,40 @@
         'record.index' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
         'training' => 'M4 9v6M8 6.5v11M16 6.5v11M20 9v6M8 12h8',
         'health' => 'M12 20.5 4.9 13.4a4.6 4.6 0 1 1 6.5-6.5l.6.6.6-.6a4.6 4.6 0 1 1 6.5 6.5Z',
+        'goals.index' => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 11v2',
+        'running' => 'M4 18h16M5 14l5-8 4 5 3-3 4 6',
+        'trail' => 'M2 20 10 5l5 8 3-5 4 12H2Z',
+        'recovery' => 'M3 8h17v8H3zM22 10v4M7 12h9',
+        'activities' => 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
+        'settings' => 'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4',
     ];
 @endphp
 
+<aside class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-y-auto bg-[#123b2b] px-4 py-6 text-white lg:flex" aria-label="Navigasi desktop">
+    <a href="{{ route('dashboard') }}" class="mb-8 flex items-center gap-3 rounded-xl px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300">
+        <svg aria-hidden="true" viewBox="0 0 32 32" class="h-10 w-10 shrink-0 rounded-xl bg-[#b7e52d] p-1.5 text-[#123b2b]" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 26 13 6l6 11 4-7 7 16H2Z" stroke-linejoin="round"/></svg>
+        <span><span class="block text-2xl font-bold tracking-tight">RAGA</span><span class="block text-[10px] text-emerald-100">Personal Performance Lab</span></span>
+    </a>
+    @foreach (['Utama' => $primaryNav, 'Analisis & pengaturan' => $mobileNav] as $group => $items)
+        <nav aria-label="{{ $group }}" class="mb-5 space-y-1">
+            <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-100">{{ $group }}</p>
+            @foreach ($items as $item)
+                <a href="{{ route($item['route']) }}" @if(request()->routeIs($item['active'])) aria-current="page" @endif
+                    @class(['flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300 motion-reduce:transition-none', 'bg-[#b7e52d] text-[#10271e]' => request()->routeIs($item['active']), 'text-emerald-50 hover:bg-white/10' => !request()->routeIs($item['active'])])>
+                    <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $tabIcons[$item['route']] ?? $tabIcons['dashboard'] }}"/></svg>
+                    <span>{{ __($item['label']) }}</span>
+                </a>
+            @endforeach
+        </nav>
+    @endforeach
+    <div class="mt-auto pt-6" aria-hidden="true">
+        <svg viewBox="0 0 208 90" class="w-full rounded-xl" fill="none"><path d="M0 90V65L55 12 94 53 130 5 208 68V90Z" fill="#24553e"/><path d="M0 90V76L45 45 90 75 151 37 208 75V90Z" fill="#36704c"/><path d="M0 90 65 66 115 85 175 61 208 76V90Z" fill="#194832"/></svg>
+        <p class="mt-3 text-xs leading-relaxed text-emerald-100">Understand your body.<br>Train smarter.</p>
+    </div>
+</aside>
+
 <header
-    x-data="{ mobileOpen: false, userMenu: false }"
+    x-data="{ mobileOpen: false, userMenu: false }" @keydown.escape.window="mobileOpen = false; userMenu = false"
     class="sticky top-0 z-40 border-b border-telemetry-line bg-telemetry-surface pt-[env(safe-area-inset-top)]"
 >
     {{-- Baris utama --}}
@@ -67,7 +96,7 @@
             <x-application-logo />
         </a>
 
-        <nav class="hidden items-center gap-0.5 lg:flex">
+        <nav class="hidden">
             @foreach ($primaryNav as $item)
                 <x-topnav-link :href="route($item['route'])" :active="request()->routeIs($item['active'])">
                     {{ __($item['label']) }}
@@ -85,7 +114,7 @@
                     type="button"
                     @click="userMenu = !userMenu"
                     :aria-expanded="userMenu"
-                    class="flex items-center gap-2 rounded border border-transparent p-1 transition-colors hover:border-telemetry-line hover:bg-telemetry-well"
+                    aria-label="Menu profil" class="flex min-h-11 items-center gap-2 rounded-xl border border-transparent p-1 transition-colors hover:border-telemetry-line hover:bg-telemetry-well"
                 >
                     @if (Auth::user()->avatar_path)
                         <img src="{{ asset(Auth::user()->avatar_path) }}" alt="Foto profil {{ Auth::user()->name }}" class="h-8 w-8 shrink-0 rounded-full object-cover" />
@@ -156,7 +185,7 @@
 
     {{-- Strip sekunder (desktop): modul analitik & penjelajahan --}}
     @if ($secondaryNav !== [])
-        <div class="hidden border-t border-telemetry-line lg:block">
+        <div class="hidden">
             <div class="flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                 <nav class="flex items-center gap-4 py-2">
                     @foreach ($secondaryNav as $item)
@@ -176,13 +205,14 @@
             @foreach ($mobileNav as $item)
                 <a
                     href="{{ route($item['route']) }}"
+                    @if(request()->routeIs($item['active'])) aria-current="page" @endif
                     @class([
                         'flex min-h-11 items-center gap-2 rounded px-3 py-2 text-sm font-semibold transition-colors',
                         'bg-telemetry-ink text-white' => request()->routeIs($item['active']),
                         'text-telemetry-slate hover:bg-telemetry-well hover:text-telemetry-ink' => ! request()->routeIs($item['active']),
                     ])
                 >
-                    <span class="text-base leading-none" aria-hidden="true">{{ $item['icon'] }}</span>
+                    <svg aria-hidden="true" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $tabIcons[$item['route']] ?? $tabIcons['dashboard'] }}"/></svg>
                     <span class="truncate">{{ __($item['label']) }}</span>
                 </a>
             @endforeach
@@ -194,7 +224,7 @@
 @if ($tabNav !== [])
     <nav
         aria-label="Navigasi utama"
-        class="fixed inset-x-0 bottom-0 z-40 border-t border-telemetry-line bg-[#faf9f5] pb-[env(safe-area-inset-bottom)] lg:hidden"
+        class="fixed inset-x-0 bottom-0 z-40 border-t border-telemetry-line bg-white/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
         <div class="flex items-stretch">
             @foreach ($tabNav as $item)
@@ -202,7 +232,7 @@
                     href="{{ route($item['route']) }}"
                     @class([
                         'relative flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 transition-colors',
-                        'text-telemetry-ink' => request()->routeIs($item['active']),
+                        'text-[#123b2b] bg-[#eff6d9]' => request()->routeIs($item['active']),
                         'text-telemetry-slate hover:bg-telemetry-well hover:text-telemetry-ink' => ! request()->routeIs($item['active']),
                     ])
                 >
