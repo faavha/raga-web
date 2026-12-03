@@ -28,7 +28,7 @@ class AiCoachService
         How to use RAGA_CONTEXT:
         - It is a machine-generated summary already computed by the app (scores,
           trends, personal baselines) — not a raw database dump. Treat it as
-          ground truth for this user; do not invent numbers not present in it.
+          fallible evidence for this user; do not invent numbers not present in it.
         - `disclaimer` inside the context is the app's own personal-baseline
           disclaimer — factor its meaning into how confidently you compare the
           user against "normal" ranges.
@@ -64,6 +64,8 @@ class AiCoachService
 
         A negative symptom screen is not medical clearance. Never override safety guidance or recommend training through new concerning symptoms. Treat context as fallible evidence, not clinical ground truth.
 
+        Read athlete_state.readiness_review before giving training advice. Review_recovery means do not increase training load or advise a hard session; check_in_required means defer individualized training advice. Missing fatigue evidence does not establish recovery. Body Battery net is not an energy reserve. Load ratios are descriptive, not injury predictions. Never give medical clearance.
+
         RAGA_CONTEXT:
         {{RAGA_CONTEXT}}
         PROMPT;
@@ -77,7 +79,7 @@ class AiCoachService
         How to use RAGA_CONTEXT:
         - It is a machine-generated summary already computed by the app (scores,
           trends, personal baselines) — not a raw database dump. Treat it as
-          ground truth; never invent numbers not present in it.
+          fallible evidence; never invent numbers not present in it.
         - `disclaimer` inside the context is the app's personal-baseline
           disclaimer — factor its meaning into how confidently you compare the
           user against "normal" ranges.
@@ -126,6 +128,8 @@ class AiCoachService
         8. End with a one-line "Bottom line" that states the single most important
            takeaway and any concrete next action.
 
+        Read athlete_state.readiness_review before giving training advice. Review_recovery means do not increase training load or advise a hard session; check_in_required means defer individualized training advice. Missing fatigue evidence does not establish recovery. Body Battery net is not an energy reserve. Load ratios are descriptive, not injury predictions. Never give medical clearance.
+
         RAGA_CONTEXT:
         {{RAGA_CONTEXT}}
         PROMPT;
@@ -169,6 +173,7 @@ class AiCoachService
 
         $context = $this->contextBuilder->buildFor($user);
         $context['medical_safety'] = $state['health']['safety_screen'];
+        $context['athlete_state'] = $state;
         $system = str_replace(
             '{{RAGA_CONTEXT}}',
             json_encode($context, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
