@@ -26,6 +26,22 @@ class RecoveryEngineTest extends TestCase
         $response->assertSee('Belum cukup data');
     }
 
+    public function test_recovery_charts_only_show_interpretable_scores(): void
+    {
+        $user = User::factory()->create();
+        $date = Carbon::yesterday();
+        $result = app(RecoveryEngine::class)->calculateAndStoreForDate($user, $date);
+        $result['recovery']['model']->update(['interpretable_score' => 73]);
+        $result['readiness']['model']->update(['interpretable_score' => 68]);
+
+        $this->actingAs($user)->get('/recovery')
+            ->assertOk()
+            ->assertViewHas('trendSeries', fn (array $series) =>
+                $series['recovery']['points'] === [['date' => $date->toDateString(), 'value' => 73.0]]
+                && $series['readiness']['points'] === [['date' => $date->toDateString(), 'value' => 68.0]]
+            );
+    }
+
     public function test_recovery_page_shows_the_non_medical_disclaimer(): void
     {
         $user = User::factory()->create();
