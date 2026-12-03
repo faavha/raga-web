@@ -52,6 +52,13 @@ class RecoveryFactorGateway
     {
         $baseline = $this->baseline->compute($user, $baselineMetric ?? $metricKey, $date);
 
+        // Conservative internal data-quality gate, not a clinical threshold.
+        // Require recent evidence and at least half of the reference window.
+        $quality = $baseline['data_quality'] ?? [];
+        if (($quality['coverage'] ?? 0) < 0.5 || ($quality['age_days'] ?? PHP_INT_MAX) > 6) {
+            $baseline = null;
+        }
+
         $points = $this->series->seriesFor($user, $metricKey, 1, $date);
         $matches = collect($points)->where('date', $date->toDateString())->values();
         $point = $matches->count() === 1 ? $matches->first() : null;
