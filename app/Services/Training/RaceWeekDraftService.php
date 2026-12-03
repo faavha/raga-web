@@ -29,6 +29,14 @@ class RaceWeekDraftService
                 };
             }
             if ($i===0 && $remaining===0 && $advice['status']==='symptoms') $session='Evaluasi keluhan sebelum memutuskan start';
+            $safety = $advice['safety_status'] ?? 'incomplete_screen';
+            if ($safety === 'urgent_assessment') {
+                $session = $i === 0 ? 'Hentikan latihan dan cari pertolongan medis segera' : 'Tunda rencana sampai evaluasi medis';
+            } elseif ($safety === 'clinical_review') {
+                $session = 'Tunda latihan sampai keluhan dievaluasi tenaga kesehatan';
+            } elseif ($safety !== 'no_reported_flags') {
+                $session = 'Lengkapi screening kesehatan sebelum menentukan latihan atau start';
+            }
             $days[]=['date'=>$date->toDateString(),'session'=>$session];
         }
         return ['status'=>'review_required','days'=>$days,'persisted'=>false];
